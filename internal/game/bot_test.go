@@ -150,29 +150,32 @@ func TestBotWaitRetryStopsWhenPlayerLeavesQueue(t *testing.T) {
 }
 
 func TestBotStaleMoveDropped(t *testing.T) {
-	f := newBotFixture(t, true, bot1)
-	ca := f.playBot(userA, bot1)
-	b, ok := f.hub.sessions[bot1].conn.(*Bot)
+	for _, surrender := range []bool{false, true} {
+		t.Run(strconv.FormatBool(surrender), func(t *testing.T) {
+			f := newBotFixture(t, true, bot1)
+			ca := f.playBot(userA, bot1)
 
-	if !ok {
-		t.Fatal("bot1 conn is not a Bot")
-	}
+			b := f.hub.sessions[bot1].conn.(*Bot)
+			if surrender {
+				b.remainingMoves = 0
+			}
 
-	f.send(userA, ClientMsg{Type: TypeWord, Text: "москва"})
+			f.send(userA, ClientMsg{Type: TypeWord, Text: "москва"})
 
-	// the move timer fires: its event is queued but not processed yet
-	f.clk.Advance(10 * time.Second)
+			// The timer fires, but its event is not processed until after reset.
+			f.clk.Advance(10 * time.Second)
 
-	if len(f.hub.events) != 1 {
-		t.Fatalf("want the queued move event, got %d events", len(f.hub.events))
-	}
+			if len(f.hub.events) != 1 {
+				t.Fatalf("want the queued move event, got %d events", len(f.hub.events))
+			}
 
-	// the bot's game state resets before the event runs
-	b.Send(GameOver(ReasonSurrender, userA, 1, 1))
-	f.hub.drain()
+			b.Send(GameOver(ReasonSurrender, userA, 1, 1))
+			f.hub.drain()
 
-	if n := ca.count(TypeWord); n != 1 {
-		t.Fatalf("stale bot move was delivered: %d word messages", n)
+			if ca.count(TypeWord) != 1 || ca.count(TypeGameOver) != 0 {
+				t.Fatal("stale bot word or surrender was delivered")
+			}
+		})
 	}
 }
 
@@ -353,5 +356,83 @@ func TestLoadBotsInvalid(t *testing.T) {
 
 	if _, err := LoadBots(filepath.Join(dir, "missing.json")); err == nil {
 		t.Error("missing file: want error")
+	}
+}
+
+// A dictionary with enough continuations ensures surrender is caused by the
+// move budget, rather than exhaustion of the dictionary.
+func TestBotSurrendersWithinMoveBudget(t *testing.T) {
+	for _, level := range []uint8{0, 1, 2} {
+		t.Run(strconv.Itoa(int(level)), func(t *testing.T) {
+			f := newBotFixture(t, true, bot1)
+
+			var names []string
+			for i := 0; i < 100; i++ {
+				names = append(names, "а"+string(rune('б'+i/20))+string(rune('б'+i%20))+"а")
+			}
+
+			f.hub.dict = buildDict(t, names...)
+			b := f.hub.sessions[bot1].conn.(*Bot)
+			b.dict, b.spec.Level = f.hub.dict, level
+			ca := f.playBot(userA, bot1)
+			rnd := rand.New(rand.NewSource(1))
+
+			answers := 0
+			for ; answers <= 44; answers++ {
+				word, ok := b.dict.Pick('а', 2, nil, func(w string) bool {
+					_, used := b.used[w]
+					return used
+				}, rnd)
+				if !ok {
+					t.Fatal("test dictionary exhausted before surrender")
+				}
+
+				f.send(userA, ClientMsg{Type: TypeWord, Text: word})
+				f.advance(5 * time.Second)
+
+				if ca.count(TypeGameOver) != 0 {
+					break
+				}
+			}
+
+			bounds := [][2]int{{10, 18}, {20, 30}, {32, 44}}
+			if answers < bounds[level][0] || answers > bounds[level][1] {
+				t.Fatalf("level %d: surrendered after %d answers", level, answers)
+			}
+
+			wantGameOver(t, ca, ReasonSurrender, bot1)
+
+			if ca.count(TypeWord) != 2*answers+1 || len(f.st.games) != 1 {
+				t.Fatal("unexpected accepted words or missing game history")
+			}
+			// Reuse the bot in another match: it must receive a fresh budget.
+			cb := f.playBot(userB, bot1)
+			f.send(userB, ClientMsg{Type: TypeWord, Text: names[0]})
+			f.advance(5 * time.Second)
+
+			if cb.count(TypeGameOver) != 0 || cb.count(TypeWord) != 2 {
+				t.Fatal("bot did not answer in its next match")
+			}
+		})
+	}
+}
+
+func TestBotMoveBudgetVariesBetweenMatches(t *testing.T) {
+	f := newBotFixture(t, true, bot1)
+	b := f.hub.sessions[bot1].conn.(*Bot)
+	budgets := map[int]bool{}
+
+	for i := 0; i < 100; i++ {
+		b.Send(Match(1, Opponent{}, false, 92))
+
+		if b.remainingMoves < 32 || b.remainingMoves > 44 {
+			t.Fatalf("budget outside hard bot range: %d", b.remainingMoves)
+		}
+
+		budgets[b.remainingMoves] = true
+	}
+
+	if len(budgets) < 2 {
+		t.Fatal("move budget is constant across matches")
 	}
 }

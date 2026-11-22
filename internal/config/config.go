@@ -102,7 +102,7 @@ func (c *Config) loadDurations(getenv func(string) string) error {
 		{"LPS_PING_INTERVAL_SEC", 5, 0, &c.PingInterval},
 		{"LPS_PING_TIMEOUT_SEC", 15, 0, &c.PingTimeout},
 		{"LPS_INVITE_TTL_SEC", 60, 1, &c.InviteTTL},
-		{"LPS_BOTS_WAIT_SEC", 15, 0, &c.BotsWait},
+		{"LPS_BOTS_WAIT_SEC", 120, 0, &c.BotsWait},
 	} {
 		sec := d.def
 

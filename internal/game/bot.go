@@ -56,9 +56,10 @@ type Bot struct {
 	clk  Clock
 	rnd  *rand.Rand
 
-	used     map[string]struct{}
-	stopMove func() bool
-	gen      uint64 // incremented when the game state resets; hub goroutine only
+	used           map[string]struct{}
+	remainingMoves int
+	stopMove       func() bool
+	gen            uint64 // incremented when the game state resets; hub goroutine only
 }
 
 // botMsg holds the fields of the server messages a bot reacts to.
@@ -85,7 +86,14 @@ func (b *Bot) Send(msg []byte) {
 	}
 
 	switch m.Type {
-	case TypeMatch, TypeGameOver:
+	case TypeMatch:
+		b.reset()
+		// Like the local opponent, choose a move budget once per match.
+		// Difficulty ranges do not overlap: 10–18, 20–30, 32–44 answers.
+		ranges := [3][2]int{{10, 18}, {20, 30}, {32, 44}}
+		bounds := ranges[min(b.spec.Level, 2)]
+		b.remainingMoves = bounds[0] + b.rnd.Intn(bounds[1]-bounds[0]+1)
+	case TypeGameOver:
 		b.reset()
 	case TypeWord:
 		if m.Status == WordAccepted {
@@ -105,6 +113,7 @@ func (b *Bot) reset() {
 	}
 
 	b.used = make(map[string]struct{})
+	b.remainingMoves = 0
 	b.gen++
 }
 
@@ -113,6 +122,14 @@ func (b *Bot) accepted(by int64, word string) {
 	b.used[word] = struct{}{}
 
 	if by == b.spec.UserID {
+		b.remainingMoves--
+
+		return
+	}
+
+	if b.remainingMoves <= 0 {
+		b.stopMove = b.clk.AfterFunc(b.delay(), b.moveTimer(b.gen, ClientMsg{Type: TypeLeave}))
+
 		return
 	}
 
@@ -127,20 +144,20 @@ func (b *Bot) accepted(by int64, word string) {
 		return
 	}
 
-	b.stopMove = b.clk.AfterFunc(b.delay(), b.moveTimer(b.gen, answer))
+	b.stopMove = b.clk.AfterFunc(b.delay(), b.moveTimer(b.gen, ClientMsg{Type: TypeWord, Text: answer}))
 }
 
-// moveTimer returns the timer callback for a move planned in generation
-// gen. It only enqueues a hub event; the event delivers the word unless
+// moveTimer returns the timer callback for a word or surrender planned in generation
+// gen. It only enqueues a hub event; the event delivers the message unless
 // the game state has been reset since, which stop cannot prevent once the
 // timer has fired.
-func (b *Bot) moveTimer(gen uint64, answer string) func() {
+func (b *Bot) moveTimer(gen uint64, msg ClientMsg) func() {
 	h, id := b.hub, b.spec.UserID
 
 	return func() {
 		h.enqueue(func() {
 			if b.gen == gen {
-				h.message(id, ClientMsg{Type: TypeWord, Text: answer})
+				h.message(id, msg)
 			}
 		})
 	}

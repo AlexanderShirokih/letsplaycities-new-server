@@ -28,7 +28,7 @@ func TestLoadDefaults(t *testing.T) {
 
 	if c.MoveTime != 92*time.Second || c.PingInterval != 5*time.Second ||
 		c.PingTimeout != 15*time.Second || c.InviteTTL != 60*time.Second ||
-		c.BotsWait != 15*time.Second {
+		c.BotsWait != 120*time.Second {
 		t.Fatalf("bad durations: %+v", c)
 	}
 
