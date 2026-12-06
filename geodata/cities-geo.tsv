@@ -21515,3 +21515,13 @@ name	country_id	lat	lon	source	geonameid	wikidata	url	iso	population	feature	adm
 эрсталь	197	50.66415	5.62346	geonames	2795930			BE	36503	PPL	Wallonia	Europe/Brussels	Herstal
 юи	197	50.51894	5.23284	geonames	2795113			BE	19973	PPL	Wallonia	Europe/Brussels	Huy
 паго-паго	198	-14.27806	-170.70250	geonames	5881576	Q51678		AS	11500	PPLC	Eastern District	Pacific/Pago_Pago	Pago Pago
+астана	18	51.18010	71.44598	geonames	1526273	Q1520		KZ	1544142	PPLC	Astana	Asia/Almaty	Astana
+ростов великий	51	57.18333	39.41667	web			https://ru.wikipedia.org/wiki/Ростов_Великий						
+ачхой-мартан	51	43.18916	45.28474	web			https://ru.wikipedia.org/wiki/Ачхой-Мартан						
+курчалой	51	43.20444	46.08781	web			https://ru.wikipedia.org/wiki/Курчалой						
+ойсхара	51	43.26228	46.24913	web			https://ru.wikipedia.org/wiki/Ойсхара						
+наурская	51	43.65000	45.30833	web			https://ru.wikipedia.org/wiki/Наурская						
+серноводское	51	43.31493	45.16016	web			https://ru.wikipedia.org/wiki/Серноводское_(Чечня)						
+шелковская	51	43.50756	46.33685	web			https://ru.wikipedia.org/wiki/Шелковская						
+новоселье	51	59.80905	30.07756	web			https://ru.wikipedia.org/wiki/Новоселье_(город)						
+ясс	15	-34.81667	148.90000	web			https://ru.wikipedia.org/wiki/Ясс_(город)						

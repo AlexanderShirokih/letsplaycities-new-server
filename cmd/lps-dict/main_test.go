@@ -84,3 +84,55 @@ func TestDropRejects(t *testing.T) {
 		}
 	}
 }
+
+func TestAdd(t *testing.T) {
+	out := filepath.Join(t.TempDir(), "data-81.db2")
+	drop := writeDrop(t, "буг\n")
+	add := writeDrop(t, "# name\tcountry\tdiff\nойсхара\t51\t2\tгород с 2024\nбуг\t51\t1\n")
+
+	var stdout, stderr bytes.Buffer
+	if code := run([]string{"-in", src, "-drop", drop, "-add", add, "-version", "81", "-out", out}, &stdout, &stderr); code != exitOK {
+		t.Fatalf("exit %d: %s", code, stderr.String())
+	}
+
+	before, after := loadDict(t, src), loadDict(t, out)
+
+	if len(after.Cities()) != len(before.Cities())+1 {
+		t.Fatalf("%d cities, want %d", len(after.Cities()), len(before.Cities())+1)
+	}
+
+	want := map[string]dict.City{
+		"ойсхара": {Name: "ойсхара", Country: 51, Diff: 2},
+		"буг":     {Name: "буг", Country: 51, Diff: 1},
+	}
+
+	for _, c := range after.Cities() {
+		if w, ok := want[c.Name]; ok && c != w {
+			t.Errorf("got %+v, want %+v", c, w)
+		}
+	}
+}
+
+func TestAddRejects(t *testing.T) {
+	cases := map[string]string{
+		"already present": "москва\t51\t0\n",
+		"no difficulty":   "ойсхара\t51\n",
+		"bad country":     "ойсхара\tРоссия\t2\n",
+		"bad difficulty":  "ойсхара\t51\t4\n",
+		"upper case":      "Ойсхара\t51\t2\n",
+		"listed twice":    "ойсхара\t51\t2\nойсхара\t51\t2\n",
+	}
+
+	for name, lines := range cases {
+		out := filepath.Join(t.TempDir(), "d.db2")
+
+		var stdout, stderr bytes.Buffer
+		if code := run([]string{"-in", src, "-add", writeDrop(t, lines), "-version", "81", "-out", out}, &stdout, &stderr); code != exitError {
+			t.Errorf("%s: exit %d", name, code)
+		}
+
+		if _, err := os.Stat(out); !os.IsNotExist(err) {
+			t.Errorf("%s: output written", name)
+		}
+	}
+}
