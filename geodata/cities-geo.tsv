@@ -3026,6 +3026,7 @@ name	country_id	lat	lon	source	geonameid	wikidata	url	iso	population	feature	adm
 чартерс-тауэрс	15	-20.07671	146.26353	geonames	2171722	Q1020266		AU	8040	PPL	Queensland	Australia/Brisbane	Charters Towers
 шеппартон	15	-36.38047	145.39867	geonames	2149645	Q707030		AU	32067	PPL	Victoria	Australia/Melbourne	Shepparton
 эсперанс	15	-33.85919	121.89164	geonames	2071860	Q1007665		AU	13883	PPL	Western Australia	Australia/Perth	Esperance
+ясс	15	-34.81667	148.90000	web			https://ru.wikipedia.org/wiki/Ясс_(город)						
 абовян	16	40.27170	44.63342	geonames	617026	Q31493		AM	50556	PPLA2	Kotayk	Asia/Yerevan	Abovyan
 агарак	16	38.86506	46.19463	geonames	175008	Q1647453		AM	3035	PPL	Syunik	Asia/Yerevan	Agarak
 айрум	16	41.18826	44.90404	geonames	616840	Q33927		AM	1870	PPL	Tavush	Asia/Yerevan	Ayrum
@@ -3096,6 +3097,7 @@ name	country_id	lat	lon	source	geonameid	wikidata	url	iso	population	feature	adm
 аральск	18	46.80174	61.66312	geonames	1526265	Q165450		KZ	33017	PPLA2	Kyzylorda	Asia/Qyzylorda	Aral
 аркалык	18	50.25031	66.90384	geonames	1526193	Q698941		KZ	42000	PPLA2	Kostanay	Asia/Qostanay	Arqalyk
 арыс	18	42.43015	68.80870	geonames	1526168	Q718108		KZ	36285	PPLA2	Turkistan	Asia/Almaty	Arys
+астана	18	51.18010	71.44598	geonames	1526273	Q1520		KZ	1544142	PPLC	Astana	Asia/Almaty	Astana
 атбасар	18	51.80854	68.35823	geonames	1526038			KZ	34797	PPLA2	Aqmola	Asia/Almaty	Atbasar
 атырау	18	47.10480	51.88427	geonames	610529	Q486913		KZ	290700	PPLA	Atyrau Oblisi	Asia/Atyrau	Atyrau
 аягоз	18	47.96447	80.43437	geonames	1525988	Q2391391		KZ	33479	PPLA2	Abai Region	Asia/Almaty	Ayagoz
@@ -6776,6 +6778,7 @@ name	country_id	lat	lon	source	geonameid	wikidata	url	iso	population	feature	adm
 аткарск	51	51.88056	45.00609	geonames	580420			RU	27554	PPLA2	Saratov Oblast	Europe/Saratov	Atkarsk
 ахтубинск	51	48.28339	46.16519	geonames	583798	Q104201		RU	44551	PPLA2	Astrakhan Oblast	Europe/Astrakhan	Akhtubinsk
 ачинск	51	56.26792	90.50145	geonames	1512165	Q104232		RU	117634	PPLA2	Krasnoyarsk Krai	Asia/Krasnoyarsk	Achinsk
+ачхой-мартан	51	43.18916	45.28474	web			https://ru.wikipedia.org/wiki/Ачхой-Мартан						
 аша	51	54.99982	57.25491	geonames	580660			RU	33006	PPLA2	Chelyabinsk	Asia/Yekaterinburg	Asha
 бабаево	51	59.39360	35.93710	geonames	580006			RU	12300	PPL	Vologda Oblast	Europe/Moscow	Babayevo
 бабушкин	51	55.86931	37.72966	geonames	579870			RU	86000	PPLX	Moscow	Europe/Moscow	Babushkin
@@ -7204,6 +7207,7 @@ name	country_id	lat	lon	source	geonameid	wikidata	url	iso	population	feature	adm
 куровское	51	55.58183	38.91994	geonames	538601	Q156066		RU	19173	PPL	Moscow Oblast	Europe/Moscow	Kurovskoye
 курск	51	51.72689	36.18457	geonames	538560	Q3159		RU	448733	PPLA	Kursk Oblast	Europe/Moscow	Kursk
 куртамыш	51	54.90973	64.43190	geonames	1501255			RU	17936	PPLA2	Kurgan Oblast	Asia/Yekaterinburg	Kurtamysh
+курчалой	51	43.20444	46.08781	web			https://ru.wikipedia.org/wiki/Курчалой						
 курчатов	51	51.65356	35.68651	geonames	538908			RU	46600	PPLA2	Kursk Oblast	Europe/Moscow	Kurchatov
 куса	51	55.34503	59.44004	geonames	538442			RU	19818	PPLA2	Chelyabinsk	Asia/Yekaterinburg	Kusa
 кушва	51	58.28731	59.74751	geonames	538340			RU	34058	PPLA2	Sverdlovsk Oblast	Asia/Yekaterinburg	Kushva
@@ -7323,6 +7327,7 @@ name	country_id	lat	lon	source	geonameid	wikidata	url	iso	population	feature	adm
 наро-фоминск	51	55.38752	36.73307	geonames	523426	Q164001		RU	72632	PPLA2	Moscow Oblast	Europe/Moscow	Naro-Fominsk
 нарткала	51	43.55440	43.85499	geonames	523405			RU	33390	PPLA2	Kabardino-Balkariya Republic	Europe/Moscow	Nartkala
 нарьян-мар	51	67.63869	53.00371	geonames	523392	Q2174		RU	18041	PPLA	Nenets	Europe/Moscow	Naryan-Mar
+наурская	51	43.65000	45.30833	web			https://ru.wikipedia.org/wiki/Наурская						
 находка	51	42.84360	132.91831	geonames	2019528	Q156658		RU	146920	PPLA2	Primorye	Asia/Vladivostok	Nakhodka
 невель	51	56.02000	29.92824	geonames	522410			RU	17832	PPLA2	Pskov Oblast	Europe/Moscow	Nevel
 невельск	51	46.67956	141.85587	geonames	2122894			RU	17000	PPLA2	Sakhalin Oblast	Asia/Sakhalin	Nevel'sk
@@ -7368,6 +7373,7 @@ name	country_id	lat	lon	source	geonameid	wikidata	url	iso	population	feature	adm
 новопавловск	51	43.95942	43.63156	geonames	518383	Q175191		RU	24408	PPLA2	Stavropol Kray	Europe/Moscow	Novopavlovsk
 новоржев	51	57.03080	29.33257	geonames	518236			RU	3988	PPLA2	Pskov Oblast	Europe/Moscow	Novorzhev
 новороссийск	51	44.73188	37.76176	geonames	518255	Q15760		RU	241856	PPLA2	Krasnodar Krai	Europe/Moscow	Novorossiysk
+новоселье	51	59.80905	30.07756	web			https://ru.wikipedia.org/wiki/Новоселье_(город)						
 новосибирск	51	55.02259	82.93175	geonames	1496747	Q883		RU	1612833	PPLA	Novosibirsk Oblast	Asia/Novosibirsk	Novosibirsk
 новосиль	51	52.97277	37.03958	geonames	517947			RU	3989	PPLA2	Oryol oblast	Europe/Moscow	Novosil'
 новосокольники	51	56.34775	30.15681	geonames	517921			RU	9029	PPLA2	Pskov Oblast	Europe/Moscow	Novosokol'niki
@@ -7399,6 +7405,7 @@ name	country_id	lat	lon	source	geonameid	wikidata	url	iso	population	feature	adm
 ожерелье	51	54.79197	38.26559	geonames	513362			RU	10618	PPL	Moscow Oblast	Europe/Moscow	Ozherel'ye
 озерск	51	55.75556	60.70278	geonames	1538634	Q175802		RU	81023	PPL	Chelyabinsk	Asia/Yekaterinburg	Ozersk
 озеры	51	54.85998	38.55062	geonames	513378			RU	25900	PPL	Moscow Oblast	Europe/Moscow	Ozyory
+ойсхара	51	43.26228	46.24913	web			https://ru.wikipedia.org/wiki/Ойсхара						
 октябрьск	51	53.16675	48.69723	geonames	515938			RU	26306	PPLA2	Samara Oblast	Europe/Samara	Oktyabr'sk
 октябрьский	51	54.48147	53.47103	geonames	515879	Q176325		RU	108200	PPL	Bashkortostan Republic	Asia/Yekaterinburg	Oktyabrsky
 окуловка	51	58.40801	33.28852	geonames	515771			RU	13852	PPLA2	Novgorod Oblast	Europe/Moscow	Okulovka
@@ -7497,6 +7504,7 @@ name	country_id	lat	lon	source	geonameid	wikidata	url	iso	population	feature	adm
 родники	51	57.10501	41.73565	geonames	501730			RU	27681	PPLA2	Ivanovo Oblast	Europe/Moscow	Rodniki
 рославль	51	53.95387	32.86409	geonames	501283			RU	56971	PPLA2	Smolensk Oblast	Europe/Moscow	Roslavl'
 россошь	51	51.12090	38.51160	geonames	501215	Q37958530		RU	64323	PPL	Voronezh Oblast	Europe/Moscow	Rossosh
+ростов великий	51	57.18333	39.41667	web			https://ru.wikipedia.org/wiki/Ростов_Великий						
 ростов-на-дону	51	47.21997	39.70769	geonames	501175	Q908		RU	1130305	PPLA	Rostov	Europe/Moscow	Rostov-on-Don
 рошаль	51	55.66853	39.87488	geonames	501320			RU	21951	PPL	Moscow Oblast	Europe/Moscow	Roshal'
 ртищево	51	52.25973	43.78678	geonames	500886			RU	44013	PPLA2	Saratov Oblast	Europe/Saratov	Rtishchevo
@@ -7548,6 +7556,7 @@ name	country_id	lat	lon	source	geonameid	wikidata	url	iso	population	feature	adm
 сергач	51	55.52771	45.45679	geonames	496802	Q194030		RU	22361	PPLA2	Nizhny Novgorod Oblast	Europe/Moscow	Sergach
 сергиев посад	51	56.31204	38.13869	geonames	496638	Q193722		RU	109252	PPLA2	Moscow Oblast	Europe/Moscow	Sergiyev Posad
 сердобск	51	52.45861	44.21689	geonames	496934			RU	36652	PPL	Penza Oblast	Europe/Moscow	Serdobsk
+серноводское	51	43.31493	45.16016	web			https://ru.wikipedia.org/wiki/Серноводское_(Чечня)						
 серов	51	59.59737	60.58608	geonames	1492663			RU	98438	PPLA2	Sverdlovsk Oblast	Asia/Yekaterinburg	Serov
 серпухов	51	54.91980	37.41618	geonames	496527	Q194067		RU	128158	PPLA2	Moscow Oblast	Europe/Moscow	Serpukhov
 сертолово	51	60.14440	30.20165	geonames	496519	Q15309		RU	43622	PPL	Leningradskaya Oblast'	Europe/Moscow	Sertolovo
@@ -7758,6 +7767,7 @@ name	country_id	lat	lon	source	geonameid	wikidata	url	iso	population	feature	adm
 шацк	51	54.02369	41.71699	geonames	495532			RU	5686	PPLA2	Ryazan Oblast	Europe/Moscow	Shatsk
 шебекино	51	50.41342	36.92537	geonames	495112	Q59828		RU	45194	PPLA2	Belgorod Oblast	Europe/Moscow	Shebekino
 шелехов	51	52.21591	104.09934	geonames	2016764			RU	47459	PPLA2	Irkutsk Oblast	Asia/Irkutsk	Shelekhov
+шелковская	51	43.50756	46.33685	web			https://ru.wikipedia.org/wiki/Шелковская						
 шенкурск	51	62.10896	42.90065	geonames	494884			RU	5893	PPLA2	Arkhangelskaya	Europe/Moscow	Shenkursk
 шилка	51	51.85136	116.02854	geonames	2016708			RU	14132	PPLA2	Zabaykalskiy (Transbaikal) Kray	Asia/Chita	Shilka
 шимановск	51	52.00318	127.67622	geonames	2016701	Q198311		RU	21466	PPLA2	Amur Oblast	Asia/Yakutsk	Shimanovsk
@@ -21515,13 +21525,3 @@ name	country_id	lat	lon	source	geonameid	wikidata	url	iso	population	feature	adm
 эрсталь	197	50.66415	5.62346	geonames	2795930			BE	36503	PPL	Wallonia	Europe/Brussels	Herstal
 юи	197	50.51894	5.23284	geonames	2795113			BE	19973	PPL	Wallonia	Europe/Brussels	Huy
 паго-паго	198	-14.27806	-170.70250	geonames	5881576	Q51678		AS	11500	PPLC	Eastern District	Pacific/Pago_Pago	Pago Pago
-астана	18	51.18010	71.44598	geonames	1526273	Q1520		KZ	1544142	PPLC	Astana	Asia/Almaty	Astana
-ростов великий	51	57.18333	39.41667	web			https://ru.wikipedia.org/wiki/Ростов_Великий						
-ачхой-мартан	51	43.18916	45.28474	web			https://ru.wikipedia.org/wiki/Ачхой-Мартан						
-курчалой	51	43.20444	46.08781	web			https://ru.wikipedia.org/wiki/Курчалой						
-ойсхара	51	43.26228	46.24913	web			https://ru.wikipedia.org/wiki/Ойсхара						
-наурская	51	43.65000	45.30833	web			https://ru.wikipedia.org/wiki/Наурская						
-серноводское	51	43.31493	45.16016	web			https://ru.wikipedia.org/wiki/Серноводское_(Чечня)						
-шелковская	51	43.50756	46.33685	web			https://ru.wikipedia.org/wiki/Шелковская						
-новоселье	51	59.80905	30.07756	web			https://ru.wikipedia.org/wiki/Новоселье_(город)						
-ясс	15	-34.81667	148.90000	web			https://ru.wikipedia.org/wiki/Ясс_(город)						
