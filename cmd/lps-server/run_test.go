@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"lps/internal/auth"
+	"lps/internal/config"
 	"lps/internal/game"
 	"lps/internal/store"
 )
@@ -64,5 +65,15 @@ func TestRunRefusesOtherPepper(t *testing.T) {
 		if strings.Contains(err.Error(), secret) || strings.Contains(err.Error(), auth.PepperCheck([]byte(secret))) {
 			t.Fatalf("error %q reveals the pepper or its check", err)
 		}
+	}
+}
+
+func TestPushMode(t *testing.T) {
+	if got := pushMode(config.Config{}); got != "off" {
+		t.Errorf("no credentials: %q", got)
+	}
+
+	if got := pushMode(config.Config{FCMCredentials: "/etc/lps/fcm.json"}); got != "fcm" {
+		t.Errorf("with credentials: %q", got)
 	}
 }

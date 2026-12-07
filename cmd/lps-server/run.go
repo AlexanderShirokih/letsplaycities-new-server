@@ -58,7 +58,8 @@ func run(ctx context.Context, cfg config.Config, ln net.Listener, clk game.Clock
 		return err
 	}
 
-	log.Printf("lps-server: listening on %s, tls=%s, dictionary v%d, bots=%d", ln.Addr(), tlsMode(cfg), d.Version, nBots)
+	log.Printf("lps-server: listening on %s, tls=%s, dictionary v%d, bots=%d, push=%s",
+		ln.Addr(), tlsMode(cfg), d.Version, nBots, pushMode(cfg))
 
 	hubCtx, stopHub := context.WithCancel(context.Background())
 	hubDone := make(chan struct{})
@@ -198,6 +199,15 @@ func tlsMode(cfg config.Config) string {
 	}
 
 	return "files"
+}
+
+// pushMode names the invite push delivery: off means invites never reach the invitee.
+func pushMode(cfg config.Config) string {
+	if cfg.FCMCredentials == "" {
+		return "off"
+	}
+
+	return "fcm"
 }
 
 // newHTTPServer sets no ReadTimeout or WriteTimeout: they would also cut
