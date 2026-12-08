@@ -67,6 +67,15 @@ func goodTable() map[string]geo.Point {
 	return table("москва", "ростов-на-дону", "алматы", "армения")
 }
 
+func TestValidateOverridesOK(t *testing.T) {
+	d := goodData()
+	d.Overrides = []byte(`[{"comment":"x","target":7,"locales":["ru"],"cities":["москва"]},{"target":8,"locales":[],"cities":[]}]`)
+
+	if err := Validate(goodDict(t), goodTable(), d, Allow{}); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func TestValidateOK(t *testing.T) {
 	if err := Validate(goodDict(t), goodTable(), goodData(), Allow{}); err != nil {
 		t.Fatal(err)
@@ -113,6 +122,39 @@ func TestValidateFailures(t *testing.T) {
 		{"bad overrides", func(_ *testing.T, d *Data, _ **dict.Dictionary, _ map[string]geo.Point) {
 			d.Overrides = []byte("{")
 		}, `overrides.json`},
+		{"overrides object", func(_ *testing.T, d *Data, _ **dict.Dictionary, _ map[string]geo.Point) {
+			d.Overrides = []byte(`{}`)
+		}, `overrides.json`},
+		{"overrides null", func(_ *testing.T, d *Data, _ **dict.Dictionary, _ map[string]geo.Point) {
+			d.Overrides = []byte(`null`)
+		}, `overrides.json`},
+		{"overrides null group", func(_ *testing.T, d *Data, _ **dict.Dictionary, _ map[string]geo.Point) {
+			d.Overrides = []byte(`[null]`)
+		}, `overrides.json`},
+		{"overrides string target", func(_ *testing.T, d *Data, _ **dict.Dictionary, _ map[string]geo.Point) {
+			d.Overrides = []byte(`[{"target":"7","locales":["ru"],"cities":["москва"]}]`)
+		}, `overrides.json`},
+		{"overrides float target", func(_ *testing.T, d *Data, _ **dict.Dictionary, _ map[string]geo.Point) {
+			d.Overrides = []byte(`[{"target":7.5,"locales":["ru"],"cities":["москва"]}]`)
+		}, `overrides.json`},
+		{"overrides unknown target", func(_ *testing.T, d *Data, _ **dict.Dictionary, _ map[string]geo.Point) {
+			d.Overrides = []byte(`[{"target":99,"locales":["ru"],"cities":["москва"]}]`)
+		}, `overrides.json`},
+		{"overrides no locales", func(_ *testing.T, d *Data, _ **dict.Dictionary, _ map[string]geo.Point) {
+			d.Overrides = []byte(`[{"target":7,"cities":["москва"]}]`)
+		}, `overrides.json`},
+		{"overrides no cities", func(_ *testing.T, d *Data, _ **dict.Dictionary, _ map[string]geo.Point) {
+			d.Overrides = []byte(`[{"target":7,"locales":["ru"]}]`)
+		}, `overrides.json`},
+		{"overrides city not a string", func(_ *testing.T, d *Data, _ **dict.Dictionary, _ map[string]geo.Point) {
+			d.Overrides = []byte(`[{"target":7,"locales":["ru"],"cities":[1]}]`)
+		}, `overrides.json`},
+		{"overrides locales not a list", func(_ *testing.T, d *Data, _ **dict.Dictionary, _ map[string]geo.Point) {
+			d.Overrides = []byte(`[{"target":7,"locales":"ru","cities":["москва"]}]`)
+		}, `overrides.json`},
+		{"country without name", func(_ *testing.T, d *Data, _ **dict.Dictionary, _ map[string]geo.Point) {
+			d.Countries = append(d.Countries, Country{ID: 9})
+		}, `countries.json`},
 	}
 
 	for _, tc := range tests {

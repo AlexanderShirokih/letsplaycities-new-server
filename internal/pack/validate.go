@@ -85,6 +85,11 @@ func Validate(d *dict.Dictionary, table map[string]geo.Point, data Data, allow A
 	known := make(map[int]bool, len(data.Countries))
 
 	for _, c := range data.Countries {
+		// ids repeat (aliases of one country) and 0 is "unknown", so only the name is checked
+		if c.Name == "" {
+			bad("countries.json: entry with id %d has no name", c.ID)
+		}
+
 		known[c.ID] = true
 
 		if !c.HasSiblingCity && listed(strings.ToLower(c.Name)) {
@@ -104,11 +109,36 @@ func Validate(d *dict.Dictionary, table map[string]geo.Point, data Data, allow A
 
 	errs = append(errs, duplicates(ex)...)
 
-	if !json.Valid(data.Overrides) {
-		bad("overrides.json: invalid JSON")
-	}
+	errs = append(errs, checkOverrides(data.Overrides, known)...)
 
 	return errors.Join(errs...)
+}
+
+// checkOverrides checks overrides.json the way the client reads it: a list of objects, each with
+// an integer target (a country id), a list of locales and a list of city names.
+func checkOverrides(raw []byte, countries map[int]bool) []error {
+	var groups []*struct {
+		Target  *int      `json:"target"`
+		Locales *[]string `json:"locales"`
+		Cities  *[]string `json:"cities"`
+	}
+
+	if err := json.Unmarshal(raw, &groups); err != nil || groups == nil {
+		return []error{fmt.Errorf("overrides.json: want a list of objects with target, locales and cities: %v", err)}
+	}
+
+	var errs []error
+
+	for i, g := range groups {
+		switch {
+		case g == nil || g.Target == nil || g.Locales == nil || g.Cities == nil:
+			errs = append(errs, fmt.Errorf("overrides.json: entry %d needs target, locales and cities", i))
+		case !countries[*g.Target]:
+			errs = append(errs, fmt.Errorf("overrides.json: entry %d: target %d is not in countries.json", i, *g.Target))
+		}
+	}
+
+	return errs
 }
 
 // duplicates reports names listed in more than one exclusion section.

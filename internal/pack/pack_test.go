@@ -263,3 +263,32 @@ func TestLoadLatestChecksFileNameVersion(t *testing.T) {
 		t.Fatalf("want a name/version mismatch error, got %v", err)
 	}
 }
+
+func TestLoadDataRejectsWrongTopLevel(t *testing.T) {
+	dir := t.TempDir()
+
+	write := func(name, content string) {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(content), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	write("exclusions.json", `{}`)
+	write("countries.json", `[]`)
+	write("overrides.json", `[]`)
+
+	if _, err := LoadData(dir); err != nil {
+		t.Fatal(err)
+	}
+
+	for _, name := range []string{"exclusions.json", "countries.json"} {
+		old, _ := os.ReadFile(filepath.Join(dir, name))
+		write(name, `null`)
+
+		if _, err := LoadData(dir); err == nil || !strings.Contains(err.Error(), name) {
+			t.Errorf("%s: null accepted: %v", name, err)
+		}
+
+		write(name, string(old))
+	}
+}

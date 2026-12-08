@@ -4,6 +4,7 @@
 package pack
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"os"
@@ -47,11 +48,11 @@ type Data struct {
 func LoadData(dir string) (Data, error) {
 	var d Data
 
-	if err := readJSON(filepath.Join(dir, "exclusions.json"), &d.Exclusions); err != nil {
+	if err := readJSON(filepath.Join(dir, "exclusions.json"), '{', &d.Exclusions); err != nil {
 		return Data{}, err
 	}
 
-	if err := readJSON(filepath.Join(dir, "countries.json"), &d.Countries); err != nil {
+	if err := readJSON(filepath.Join(dir, "countries.json"), '[', &d.Countries); err != nil {
 		return Data{}, err
 	}
 
@@ -69,10 +70,15 @@ func LoadData(dir string) (Data, error) {
 	return d, nil
 }
 
-func readJSON(path string, v any) error {
+// readJSON decodes a file whose top level must start with open: an object or a list, not null.
+func readJSON(path string, open byte, v any) error {
 	raw, err := os.ReadFile(path)
 	if err != nil {
 		return err
+	}
+
+	if t := bytes.TrimSpace(raw); len(t) == 0 || t[0] != open {
+		return fmt.Errorf("%s: want JSON starting with %q", path, open)
 	}
 
 	if err := json.Unmarshal(raw, v); err != nil {
