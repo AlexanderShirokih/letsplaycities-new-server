@@ -250,3 +250,16 @@ func TestLoadLatest(t *testing.T) {
 		t.Fatal("a corrupt latest pack must fail loudly, not fall back silently")
 	}
 }
+
+func TestLoadLatestChecksFileNameVersion(t *testing.T) {
+	dir := t.TempDir()
+
+	// buildGood is version 5, but the file claims to be 9
+	if err := os.WriteFile(filepath.Join(dir, "data-9.lpspack"), buildGood(t), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	if _, err := LoadLatest(dir); err == nil || !strings.Contains(err.Error(), "data-9.lpspack") {
+		t.Fatalf("want a name/version mismatch error, got %v", err)
+	}
+}

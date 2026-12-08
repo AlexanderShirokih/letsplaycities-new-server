@@ -277,7 +277,16 @@ func LoadLatest(dir string) (*Pack, error) {
 
 	p, err := Parse(raw)
 	if err != nil {
+		var ge *GeoError
+		if errors.As(err, &ge) && ge.Pack.Manifest.Version != bestN {
+			return nil, fmt.Errorf("%s: file name says version %d, manifest says %d", path, bestN, ge.Pack.Manifest.Version)
+		}
+
 		return nil, fmt.Errorf("%s: %w", path, err)
+	}
+
+	if p.Manifest.Version != bestN {
+		return nil, fmt.Errorf("%s: file name says version %d, manifest says %d", path, bestN, p.Manifest.Version)
 	}
 
 	p.Path = path
