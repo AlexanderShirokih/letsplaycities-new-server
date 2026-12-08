@@ -407,7 +407,12 @@ func (h *Hub) word(s *session, m ClientMsg) {
 		return
 	}
 
-	s.game.room.Word(s.user.ID, m.Text)
+	g := s.game
+	g.room.Word(s.user.ID, m.Text)
+
+	if g.room.Finished() {
+		h.finishGame(g)
+	}
 }
 
 func (h *Hub) chat(s *session, m ClientMsg) {

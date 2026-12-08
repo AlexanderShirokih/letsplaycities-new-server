@@ -377,6 +377,34 @@ func TestRouteGameInHub(t *testing.T) {
 	wantType(t, ca, TypeQueued)
 }
 
+func TestRouteGameEndedByWordFreesPlayers(t *testing.T) {
+	f := newRouteHubFixture(t)
+	ca, cb := f.loginNew(userA), f.loginNew(userB)
+
+	f.find(userA, VariantRoute)
+	f.find(userB, VariantRoute)
+
+	f.send(userA, ClientMsg{Type: TypeWord, Text: "москва"})
+
+	for range 2*movesPerPlayer - 2 {
+		f.advance(moveTime)
+	}
+
+	// the 30th move is an accepted word
+	f.send(userB, ClientMsg{Type: TypeWord, Text: "анапа"})
+	wantType(t, cb, TypeGameOver)
+
+	if len(f.hub.rooms) != 0 {
+		t.Fatalf("%d rooms left", len(f.hub.rooms))
+	}
+
+	f.find(userA, VariantRoute)
+	wantType(t, ca, TypeQueued)
+
+	f.find(userB, VariantRoute)
+	wantType(t, cb, TypeMatch)
+}
+
 func TestRouteInvite(t *testing.T) {
 	f := newRouteHubFixture(t)
 	f.st.befriend(userA, userB)

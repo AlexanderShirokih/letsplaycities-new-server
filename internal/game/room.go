@@ -234,6 +234,9 @@ func (r *Room) Leave(from int64, reason string) {
 	r.finish(reason, from)
 }
 
+// Finished reports whether the game is over.
+func (r *Room) Finished() bool { return r.finished }
+
 // Result returns the game for the history. The flag is false when no word
 // was accepted and the game must not be recorded.
 func (r *Room) Result() (store.Game, bool) {
