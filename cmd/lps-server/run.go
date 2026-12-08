@@ -18,6 +18,7 @@ import (
 	"lps/internal/dict"
 	"lps/internal/fcm"
 	"lps/internal/game"
+	"lps/internal/pack"
 	"lps/internal/store"
 )
 
@@ -33,9 +34,9 @@ const (
 // run wires the server together and serves on ln until ctx is done, then
 // shuts down gracefully.
 func run(ctx context.Context, cfg config.Config, ln net.Listener, clk game.Clock) error {
-	d, dictPath, err := dict.LoadLatest(cfg.DataDir)
+	d, dictPath, pk, err := loadDictionary(cfg.DataDir)
 	if err != nil {
-		return fmt.Errorf("no dictionary in %s: %w", cfg.DataDir, err)
+		return err
 	}
 
 	st, err := openStore(ctx, cfg)
@@ -58,8 +59,8 @@ func run(ctx context.Context, cfg config.Config, ln net.Listener, clk game.Clock
 		return err
 	}
 
-	log.Printf("lps-server: listening on %s, tls=%s, dictionary v%d, bots=%d, push=%s",
-		ln.Addr(), tlsMode(cfg), d.Version, nBots, pushMode(cfg))
+	log.Printf("lps-server: listening on %s, tls=%s, dictionary v%d, pack=%s, bots=%d, push=%s",
+		ln.Addr(), tlsMode(cfg), d.Version, packMode(pk), nBots, pushMode(cfg))
 
 	hubCtx, stopHub := context.WithCancel(context.Background())
 	hubDone := make(chan struct{})
@@ -70,7 +71,7 @@ func run(ctx context.Context, cfg config.Config, ln net.Listener, clk game.Clock
 		hub.Run(hubCtx)
 	}()
 
-	err = serve(ctx, newHTTPServer(newHandler(cfg, st, hc, hub, d, dictPath)), ln)
+	err = serve(ctx, newHTTPServer(newHandler(cfg, st, hc, hub, d, dictPath, pk)), ln)
 
 	stopHub()
 	<-hubDone
@@ -121,8 +122,30 @@ func serve(ctx context.Context, srv *http.Server, ln net.Listener) error {
 	return nil
 }
 
+// loadDictionary prefers the newest data-N.lpspack in dir; its cities.db2 is the dictionary.
+// Without any pack it falls back to the newest data-N.db2, which keeps deployments that have
+// not built a pack yet working. A pack that fails verification stops the server: silently
+// serving older data would hide a broken deployment.
+func loadDictionary(dir string) (*dict.Dictionary, string, *pack.Pack, error) {
+	pk, err := pack.LoadLatest(dir)
+
+	switch {
+	case err == nil:
+		return pk.Dict, "", pk, nil
+	case !errors.Is(err, pack.ErrNone):
+		return nil, "", nil, err
+	}
+
+	d, path, err := dict.LoadLatest(dir)
+	if err != nil {
+		return nil, "", nil, fmt.Errorf("no dictionary in %s: %w", dir, err)
+	}
+
+	return d, path, nil, nil
+}
+
 func newHandler(
-	cfg config.Config, st *store.Store, hc *http.Client, hub *game.Hub, d *dict.Dictionary, dictPath string,
+	cfg config.Config, st *store.Store, hc *http.Client, hub *game.Hub, d *dict.Dictionary, dictPath string, pk *pack.Pack,
 ) http.Handler {
 	apiSrv := api.NewServer(api.Deps{
 		Store:         st,
@@ -132,6 +155,7 @@ func newHandler(
 		SocialLimiter: auth.NewLimiter(authLimit, authWindow, time.Now),
 		Dict:          func() *dict.Dictionary { return d },
 		DictPath:      func() string { return dictPath },
+		Pack:          func() *pack.Pack { return pk },
 		Now:           time.Now,
 	})
 	ws := game.WSHandler(hub, apiSrv.Authenticate, api.WriteAuthError, game.WSConfig{
@@ -218,4 +242,12 @@ func newHTTPServer(h http.Handler) *http.Server {
 		ReadHeaderTimeout: headerTimeout,
 		IdleTimeout:       idleTimeout,
 	}
+}
+
+func packMode(pk *pack.Pack) string {
+	if pk == nil {
+		return "none"
+	}
+
+	return fmt.Sprintf("format %d", pk.Manifest.Format)
 }
