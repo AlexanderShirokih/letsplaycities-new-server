@@ -22,6 +22,7 @@ const (
 // is still being confirmed.
 type invite struct {
 	from, to int64
+	variant  string
 	stop     func() bool
 }
 
@@ -29,6 +30,11 @@ func (h *Hub) invite(s *session, m ClientMsg) {
 	if s.state != stateIdle {
 		s.Send(Error(ErrCodeInvalidState))
 
+		return
+	}
+
+	variant, ok := h.variantOf(s, m)
+	if !ok {
 		return
 	}
 
@@ -51,7 +57,7 @@ func (h *Hub) invite(s *session, m ClientMsg) {
 		return
 	}
 
-	inv := h.addInvite(s, m.UserID)
+	inv := h.addInvite(s, m.UserID, variant)
 	h.sendInvitePush(inv, s.user, token)
 }
 
@@ -131,6 +137,11 @@ func (h *Hub) sendInvitePush(inv *invite, from store.User, token string) {
 		"fromName": from.Name,
 	}
 
+	// Classic pushes stay as old apps know them; a missing variant means classic.
+	if inv.variant != VariantClassic {
+		data["variant"] = inv.variant
+	}
+
 	h.pushes.Add(1)
 
 	go func() {
@@ -163,8 +174,8 @@ func (h *Hub) invitePushed(inv *invite, delivered bool) {
 	h.sessions[inv.from].Send(InviteStatus(inv.to, InviteSent))
 }
 
-func (h *Hub) addInvite(s *session, to int64) *invite {
-	inv := &invite{from: s.user.ID, to: to}
+func (h *Hub) addInvite(s *session, to int64, variant string) *invite {
+	inv := &invite{from: s.user.ID, to: to, variant: variant}
 	inv.stop = h.clk.AfterFunc(h.cfg.InviteTTL, func() {
 		h.enqueue(func() { h.inviteExpired(inv) })
 	})
@@ -211,6 +222,15 @@ func (h *Hub) acceptInvite(s *session, inv *invite) {
 
 	inviter := h.sessions[inv.from]
 
+	if inv.variant == VariantRoute && !s.route {
+		// The invitee's app cannot play Route: to it the invite is just gone.
+		h.withdraw(inv.from)
+		s.Send(InviteStatus(inv.from, InviteExpired))
+		inviter.Send(InviteStatus(s.user.ID, InviteOutdated))
+
+		return
+	}
+
 	ab, ba, err := h.relations(inviter, s)
 	if err != nil {
 		h.fail(s, "accept", err)
@@ -228,7 +248,7 @@ func (h *Hub) acceptInvite(s *session, inv *invite) {
 	}
 
 	h.toIdle(s)
-	h.startGame(inviter, s, ab, ba)
+	h.startGame(inviter, s, ab, ba, inv.variant)
 }
 
 func (h *Hub) withdraw(from int64) {

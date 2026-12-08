@@ -45,7 +45,7 @@ func (h *Hub) armBotWait(userID, seq int64, d time.Duration) {
 // max(BotsWait, minBotRetry).
 func (h *Hub) botCheck(userID, seq int64) {
 	s, ok := h.sessions[userID]
-	if !ok || s.state != stateQueued || s.queueSeq != seq {
+	if !ok || s.state != stateQueued || s.variant != VariantClassic || s.queueSeq != seq {
 		return
 	}
 
@@ -59,7 +59,7 @@ func (h *Hub) botCheck(userID, seq int64) {
 		h.armBotWait(userID, seq, max(h.cfg.BotsWait, minBotRetry))
 	default:
 		h.dequeue(s)
-		h.startGame(s, bot, ab, ba)
+		h.startGame(s, bot, ab, ba, VariantClassic)
 	}
 }
 

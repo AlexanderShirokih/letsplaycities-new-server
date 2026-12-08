@@ -10,6 +10,7 @@ import (
 
 	"lps/internal/dict"
 	"lps/internal/fcm"
+	"lps/internal/geo"
 	"lps/internal/store"
 )
 
@@ -37,6 +38,9 @@ type Conn interface {
 type HubConfig struct {
 	MoveTime, InviteTTL, BotsWait time.Duration
 	BotsEnabled                   bool
+
+	// Geo holds the city coordinates. Without it the hub does not offer Route.
+	Geo *geo.Index
 }
 
 type sessionState int
@@ -57,6 +61,11 @@ type session struct {
 	game  *activeGame
 
 	queueSeq int64 // identifies the current queue entry for the bot wait
+
+	route    bool     // the client can play Route and the server offers it
+	variant  string   // the queue the session stands in
+	queuedAt int64    // order of joining the queues
+	waitSent []waitID // the last waiting list sent to the session
 }
 
 // UserID implements Seat.
@@ -98,12 +107,16 @@ type Hub struct {
 	handlers map[string]func(*session, ClientMsg)
 
 	sessions map[int64]*session
-	queue    []*session
+	queues   map[string][]*session // by variant, in the order of joining
 	invites  map[int64]*invite
 	rooms    map[int64]*activeGame
 	lastRoom int64
 	bots     []*session // in AddBot order
 	queueSeq int64
+	queuedAt int64
+
+	// waitDirty is set when a queue changes; the waiting lists are then sent after the event.
+	waitDirty bool
 
 	invitedAt    map[int64]time.Time // last invite per user, for the throttle
 	invitesSwept time.Time
@@ -123,6 +136,7 @@ func NewHub(cfg HubConfig, st HubStore, d *dict.Dictionary, push fcm.Sender, clk
 		done:      make(chan struct{}),
 		ctx:       context.Background(),
 		sessions:  make(map[int64]*session),
+		queues:    make(map[string][]*session),
 		invites:   make(map[int64]*invite),
 		rooms:     make(map[int64]*activeGame),
 		invitedAt: make(map[int64]time.Time),
@@ -189,7 +203,10 @@ func (h *Hub) AddBot(b *Bot) {
 
 func (h *Hub) enqueue(e func()) {
 	select {
-	case h.events <- e:
+	case h.events <- func() {
+		e()
+		h.syncWaiting()
+	}:
 	case <-h.done:
 	}
 }
@@ -210,6 +227,7 @@ func (h *Hub) connect(u store.User, c Conn) {
 
 	h.toIdle(s)
 	s.user, s.conn, s.state = u, c, stateConnected
+	s.route, s.waitSent = false, nil
 }
 
 func (h *Hub) disconnect(userID int64, c Conn) {
@@ -276,13 +294,51 @@ func (h *Hub) hello(s *session, m ClientMsg) {
 	}
 
 	s.state = stateIdle
+	s.route = h.cfg.Geo != nil && slices.Contains(m.Features, FeatureRoute)
+
+	if h.cfg.Geo != nil {
+		s.Send(WelcomeWith(userView(s.user), []string{FeatureRoute}))
+
+		return
+	}
+
 	s.Send(Welcome(userView(s.user)))
 }
 
+// variantOf returns the variant a find or invite asks for. Route needs a client that has the
+// route feature. On failure the error is already sent.
+func (h *Hub) variantOf(s *session, m ClientMsg) (string, bool) {
+	switch m.Variant {
+	case "", VariantClassic:
+		return VariantClassic, true
+	case VariantRoute:
+		if s.route {
+			return VariantRoute, true
+		}
+
+		s.Send(Error(ErrCodeInvalidState))
+	default:
+		s.Send(Error(ErrCodeBadMessage))
+	}
+
+	return "", false
+}
+
 // find queues an idle player. An inviter may search too: the invite is
-// withdrawn because the inviter starts another game.
-func (h *Hub) find(s *session, _ ClientMsg) {
-	if s.state != stateIdle && s.state != stateInviting {
+// withdrawn because the inviter starts another game. A player who can play
+// Route may also search again from the queue to change the variant.
+func (h *Hub) find(s *session, m ClientMsg) {
+	variant, ok := h.variantOf(s, m)
+	if !ok {
+		return
+	}
+
+	switch {
+	case s.state == stateIdle || s.state == stateInviting:
+		s.waitSent = nil
+	case s.state == stateQueued && s.route && s.variant != variant:
+		h.dequeue(s)
+	default:
 		s.Send(Error(ErrCodeInvalidState))
 
 		return
@@ -292,13 +348,13 @@ func (h *Hub) find(s *session, _ ClientMsg) {
 	s.state = stateQueued
 	s.Send(Queued())
 
-	h.matchQueued(s)
+	h.matchQueued(s, variant)
 }
 
-// matchQueued pairs s with the earliest queued player it is not blocked
-// with, or puts s at the end of the queue.
-func (h *Hub) matchQueued(s *session) {
-	for _, q := range h.queue {
+// matchQueued pairs s with the earliest player of the same variant it is
+// not blocked with, or puts s at the end of the queue of the variant.
+func (h *Hub) matchQueued(s *session, variant string) {
+	for _, q := range h.queues[variant] {
 		ab, ba, err := h.relations(q, s)
 		if err != nil {
 			s.state = stateIdle
@@ -309,21 +365,24 @@ func (h *Hub) matchQueued(s *session) {
 
 		if ab.Blocked == store.BlockedNone {
 			h.dequeue(q)
-			h.startGame(q, s, ab, ba)
+			h.startGame(q, s, ab, ba, variant)
 
 			return
 		}
 	}
 
-	h.joinQueue(s)
+	h.joinQueue(s, variant)
 }
 
-// joinQueue puts s at the end of the queue and, with bots enabled, arms the
-// bot wait for this queue entry.
-func (h *Hub) joinQueue(s *session) {
-	h.queue = append(h.queue, s)
+// joinQueue puts s at the end of the queue of the variant and, for classic
+// with bots enabled, arms the bot wait for this queue entry.
+func (h *Hub) joinQueue(s *session, variant string) {
+	h.queuedAt++
+	s.variant, s.queuedAt = variant, h.queuedAt
+	h.queues[variant] = append(h.queues[variant], s)
+	h.waitDirty = true
 
-	if !h.cfg.BotsEnabled {
+	if !h.cfg.BotsEnabled || variant != VariantClassic {
 		return
 	}
 
@@ -388,11 +447,17 @@ func (h *Hub) leave(s *session, _ ClientMsg) {
 
 // startGame creates a room where a moves first. ab is a's relation to b,
 // ba the other way round.
-func (h *Hub) startGame(a, b *session, ab, ba store.Relation) {
+func (h *Hub) startGame(a, b *session, ab, ba store.Relation, variant string) {
 	h.lastRoom++
+
+	var opts []RoomOption
+	if variant == VariantRoute {
+		opts = append(opts, WithRules(newRouteRules(h.cfg.Geo, a.user.ID, b.user.ID)))
+	}
+
 	g := &activeGame{players: [2]*session{a, b}}
 	g.room = NewRoom(h.lastRoom, a, b, opponent(a.user, ba), opponent(b.user, ab),
-		h.dict, h.cfg.MoveTime, h.clk, h.onRoomTimer)
+		h.dict, h.cfg.MoveTime, h.clk, h.onRoomTimer, opts...)
 	g.room.OnFinish = h.recordGame
 	h.rooms[g.room.ID] = g
 
@@ -450,13 +515,16 @@ func (h *Hub) toIdle(s *session) {
 }
 
 func (h *Hub) dequeue(s *session) {
-	i := slices.Index(h.queue, s)
+	q := h.queues[s.variant]
+
+	i := slices.Index(q, s)
 	if i < 0 {
 		return
 	}
 
-	h.queue = slices.Delete(h.queue, i, i+1)
+	h.queues[s.variant] = slices.Delete(q, i, i+1)
 	s.state = stateIdle
+	h.waitDirty = true
 }
 
 // fail logs a store error and reports it to the requester.
