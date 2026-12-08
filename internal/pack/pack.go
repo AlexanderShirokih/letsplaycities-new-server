@@ -60,13 +60,13 @@ type Pack struct {
 
 // Build validates the parts and writes a pack to w. dictRaw is a data-N.db2 file; table maps
 // city names to coordinates.
-func Build(w io.Writer, dictRaw []byte, table map[string]geo.Point, data Data, allowRenamed []string) error {
+func Build(w io.Writer, dictRaw []byte, table map[string]geo.Point, data Data, allow Allow) error {
 	d, err := dict.Parse(bytes.NewReader(dictRaw))
 	if err != nil {
 		return fmt.Errorf("cities.db2: %w", err)
 	}
 
-	if err := Validate(d, table, data, allowRenamed); err != nil {
+	if err := Validate(d, table, data, allow); err != nil {
 		return err
 	}
 

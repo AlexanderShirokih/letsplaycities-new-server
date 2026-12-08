@@ -38,7 +38,7 @@ func buildGood(t *testing.T) []byte {
 	var out bytes.Buffer
 
 	raw := dictBytes(t, 5, "москва", "ростов-на-дону", "алматы", "армения")
-	if err := Build(&out, raw, goodTable(), goodData(), nil); err != nil {
+	if err := Build(&out, raw, goodTable(), goodData(), Allow{}); err != nil {
 		t.Fatal(err)
 	}
 
@@ -85,7 +85,7 @@ func TestBuildRejectsInvalid(t *testing.T) {
 	d := goodData()
 	d.Exclusions.States = []string{"москва"}
 
-	err := Build(io.Discard, dictBytes(t, 5, "москва", "ростов-на-дону", "алматы", "армения"), goodTable(), d, nil)
+	err := Build(io.Discard, dictBytes(t, 5, "москва", "ростов-на-дону", "алматы", "армения"), goodTable(), d, Allow{})
 	if err == nil || !strings.Contains(err.Error(), "state") {
 		t.Fatalf("got %v", err)
 	}

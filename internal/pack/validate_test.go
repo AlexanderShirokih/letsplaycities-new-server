@@ -68,7 +68,7 @@ func goodTable() map[string]geo.Point {
 }
 
 func TestValidateOK(t *testing.T) {
-	if err := Validate(goodDict(t), goodTable(), goodData(), nil); err != nil {
+	if err := Validate(goodDict(t), goodTable(), goodData(), Allow{}); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -120,7 +120,7 @@ func TestValidateFailures(t *testing.T) {
 			d, dd, tb := goodData(), goodDict(t), goodTable()
 			tc.mutate(t, &d, &dd, tb)
 
-			err := Validate(dd, tb, d, nil)
+			err := Validate(dd, tb, d, Allow{})
 			if err == nil || !strings.Contains(err.Error(), tc.want) {
 				t.Fatalf("want error containing %q, got %v", tc.want, err)
 			}
@@ -133,12 +133,26 @@ func TestValidateAllowRenamed(t *testing.T) {
 	tb := goodTable()
 	tb["старый"] = geo.Point{}
 
-	if err := Validate(dd, tb, goodData(), []string{"старый"}); err != nil {
+	if err := Validate(dd, tb, goodData(), Allow{Renamed: []string{"старый"}}); err != nil {
 		t.Fatal(err)
 	}
 
-	err := Validate(goodDict(t), goodTable(), goodData(), []string{"старый"})
+	err := Validate(goodDict(t), goodTable(), goodData(), Allow{Renamed: []string{"старый"}})
 	if err == nil || !strings.Contains(err.Error(), `allow-renamed "старый" is not in the dictionary`) {
+		t.Fatalf("stale allow entry must fail: %v", err)
+	}
+}
+
+func TestValidateAllowListed(t *testing.T) {
+	d := goodData()
+	d.Exclusions.States = []string{"москва"}
+
+	if err := Validate(goodDict(t), goodTable(), d, Allow{Listed: []string{"москва"}}); err != nil {
+		t.Fatal(err)
+	}
+
+	err := Validate(goodDict(t), goodTable(), goodData(), Allow{Listed: []string{"нигде"}})
+	if err == nil || !strings.Contains(err.Error(), `allow-listed "нигде" is not in the dictionary`) {
 		t.Fatalf("stale allow entry must fail: %v", err)
 	}
 }

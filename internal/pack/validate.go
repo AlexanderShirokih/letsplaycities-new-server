@@ -11,10 +11,20 @@ import (
 	"lps/internal/geo"
 )
 
+// Allow lists names that are knowingly kept in the dictionary although an exclusion rejects
+// them. Both lists are transitional and shrink as the dictionary is cleaned up.
+type Allow struct {
+	// Renamed are old names from Exclusions.Renamed that stay in the dictionary until old
+	// clients, which do not read packs, are gone.
+	Renamed []string
+	// Listed are states, regions and country names that match a dictionary city; clients
+	// reject them as exclusions, so the city entries are unreachable.
+	Listed []string
+}
+
 // Validate checks that the parts of a pack agree with each other and returns every problem
-// found, joined. allowRenamed lists old names from Renamed that may stay in the dictionary
-// until old clients, which do not read packs, are gone.
-func Validate(d *dict.Dictionary, table map[string]geo.Point, data Data, allowRenamed []string) error {
+// found, joined.
+func Validate(d *dict.Dictionary, table map[string]geo.Point, data Data, allow Allow) error {
 	var errs []error
 
 	bad := func(format string, args ...any) { errs = append(errs, fmt.Errorf(format, args...)) }
@@ -27,12 +37,12 @@ func Validate(d *dict.Dictionary, table map[string]geo.Point, data Data, allowRe
 			bad("renamed %q: target %q is not in the dictionary", name, target)
 		}
 
-		if d.Contains(name) && !slices.Contains(allowRenamed, name) {
+		if d.Contains(name) && !slices.Contains(allow.Renamed, name) {
 			bad("renamed %q is in the dictionary (list it in -allow-renamed during the transition)", name)
 		}
 	}
 
-	for _, name := range allowRenamed {
+	for _, name := range allow.Renamed {
 		if _, ok := ex.Renamed[name]; !ok || !d.Contains(name) {
 			bad("allow-renamed %q is not in the dictionary or not in renamed", name)
 		}
@@ -52,14 +62,22 @@ func Validate(d *dict.Dictionary, table map[string]geo.Point, data Data, allowRe
 		}
 	}
 
+	listed := func(name string) bool { return d.Contains(name) && !slices.Contains(allow.Listed, name) }
+
+	for _, name := range allow.Listed {
+		if !d.Contains(name) {
+			bad("allow-listed %q is not in the dictionary", name)
+		}
+	}
+
 	for _, name := range ex.States {
-		if d.Contains(name) {
+		if listed(name) {
 			bad("state %q is in the dictionary", name)
 		}
 	}
 
 	for _, name := range ex.Region {
-		if d.Contains(name) {
+		if listed(name) {
 			bad("region %q is in the dictionary", name)
 		}
 	}
@@ -69,7 +87,7 @@ func Validate(d *dict.Dictionary, table map[string]geo.Point, data Data, allowRe
 	for _, c := range data.Countries {
 		known[c.ID] = true
 
-		if !c.HasSiblingCity && d.Contains(strings.ToLower(c.Name)) {
+		if !c.HasSiblingCity && listed(strings.ToLower(c.Name)) {
 			bad("country %q is in the dictionary (set hasSiblingCity if it is a real city too)", c.Name)
 		}
 	}
