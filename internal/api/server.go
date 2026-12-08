@@ -15,6 +15,7 @@ import (
 
 	"lps/internal/auth"
 	"lps/internal/dict"
+	"lps/internal/pack"
 	"lps/internal/store"
 )
 
@@ -22,6 +23,8 @@ import (
 var staticFS embed.FS
 
 // Deps are the server's collaborators. Dict and DictPath are used by the dictionary endpoints.
+// Pack, when set and not nil, is the loaded dictionary pack: /v1/pack serves it and
+// /v1/dictionary serves its cities.db2 instead of the file at DictPath.
 type Deps struct {
 	Store         *store.Store
 	Verifiers     map[string]auth.Verifier
@@ -30,6 +33,7 @@ type Deps struct {
 	SocialLimiter *auth.Limiter
 	Dict          func() *dict.Dictionary
 	DictPath      func() string
+	Pack          func() *pack.Pack
 	Now           func() time.Time
 }
 
@@ -93,6 +97,8 @@ func (s *Server) routes() {
 	m.HandleFunc("DELETE /v1/city-edits/{id}", s.requireUser(s.handleDeleteCityEdit))
 	m.HandleFunc("GET /v1/dictionary", s.handleDictionary)
 	m.HandleFunc("GET /v1/dictionary/{file}", s.handleDictionaryFile)
+	m.HandleFunc("GET /v1/pack", s.handlePack)
+	m.HandleFunc("GET /v1/pack/{file}", s.handlePackFile)
 
 	m.HandleFunc("GET /privacy-mobile.html", staticPage("static/privacy-mobile.html", "text/html; charset=utf-8"))
 	m.HandleFunc("GET /terms-mobile.html", staticPage("static/terms-mobile.html", "text/html; charset=utf-8"))
