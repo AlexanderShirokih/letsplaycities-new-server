@@ -192,6 +192,11 @@ func TestParseGeoOnlyProblem(t *testing.T) {
 		"truncated":  withGeo(t, good, []byte("junk")),
 		"wrong size": withGeo(t, good, geoBytes(t, 5, 3)),
 		"wrong ver":  withGeo(t, good, geoBytes(t, 6, 4)),
+		"bad sha": rewrite(t, good, func(files map[string][]byte) {
+			files["geo.bin"] = append([]byte(nil), files["geo.bin"]...)
+			files["geo.bin"][len(files["geo.bin"])-1] ^= 0xff
+		}),
+		"missing": rewrite(t, good, func(files map[string][]byte) { delete(files, "geo.bin") }),
 	}
 
 	for name, raw := range tests {

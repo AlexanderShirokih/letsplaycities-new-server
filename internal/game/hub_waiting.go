@@ -24,6 +24,11 @@ func (h *Hub) syncWaiting() {
 
 	queued := h.allQueued()
 
+	// Only Route-capable players get waiting lists; without them, skip the database.
+	if !slices.ContainsFunc(queued, func(s *session) bool { return s.route }) {
+		return
+	}
+
 	blocked, err := h.blockedAmong(queued)
 	if err != nil {
 		log.Printf("game: waiting lists: %v", err)

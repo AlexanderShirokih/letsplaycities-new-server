@@ -162,8 +162,17 @@ func Parse(raw []byte) (*Pack, error) {
 
 	files := map[string][]byte{}
 
+	// A damaged geo.bin must not stop classic, so its problems are reported after the dictionary is verified.
+	var geoReadErr error
+
 	for _, f := range zr.File {
 		b, err := readEntry(f)
+		if err != nil && f.Name == fileGeo {
+			geoReadErr = err
+
+			continue
+		}
+
 		if err != nil {
 			return nil, fmt.Errorf("pack: %s: %w", f.Name, err)
 		}
@@ -181,6 +190,10 @@ func Parse(raw []byte) (*Pack, error) {
 	}
 
 	for _, name := range contentFiles {
+		if name == fileGeo {
+			continue
+		}
+
 		b, ok := files[name]
 		if !ok {
 			return nil, fmt.Errorf("pack: %s is missing", name)
@@ -206,7 +219,20 @@ func Parse(raw []byte) (*Pack, error) {
 		return &GeoError{Err: err, Pack: &Pack{Manifest: m, Dict: p.Dict, CitiesDB2: p.CitiesDB2}}
 	}
 
-	gv, pts, err := geo.Read(bytes.NewReader(files[fileGeo]))
+	if geoReadErr != nil {
+		return nil, geoErr(fmt.Errorf("pack: %s: %w", fileGeo, geoReadErr))
+	}
+
+	geoRaw, ok := files[fileGeo]
+	if !ok {
+		return nil, geoErr(fmt.Errorf("pack: %s is missing", fileGeo))
+	}
+
+	if m.Files[fileGeo] != sum(geoRaw) {
+		return nil, geoErr(fmt.Errorf("pack: %s: sha256 mismatch", fileGeo))
+	}
+
+	gv, pts, err := geo.Read(bytes.NewReader(geoRaw))
 	if err != nil {
 		return nil, geoErr(fmt.Errorf("pack: %s: %w", fileGeo, err))
 	}

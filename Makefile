@@ -14,6 +14,7 @@ lint:
 ALLOW_82 = -allow-renamed нур-султан -allow-listed аризона,делавэр,калифорния,монтана,пенсильвания,флорида,белиз
 
 # Build the pack for a dictionary version: make pack N=82 [ARGS='-allow-renamed a,b']
+# ARGS flags come after ALLOW_N and replace its lists of the same flag, so repeat those names.
 pack:
 	mkdir -p local
 	go run ./cmd/lps-pack -dict testdata/dict/data-$(N).db2 -data dictdata -cities geodata/cities-geo.tsv -out local/data-$(N).lpspack $(ALLOW_$(N)) $(ARGS)
