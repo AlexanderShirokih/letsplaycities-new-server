@@ -57,15 +57,21 @@ func (s *Store) migrate() error {
 			return err
 		}
 
-		if v != 0 {
+		switch v {
+		case 0:
+			// schema.sql always describes the newest layout.
+			if _, err := tx.Exec(schema); err != nil {
+				return err
+			}
+		case 1:
+			if _, err := tx.Exec(`ALTER TABLE games ADD COLUMN variant TEXT NOT NULL DEFAULT 'classic'`); err != nil {
+				return err
+			}
+		default:
 			return nil
 		}
 
-		if _, err := tx.Exec(schema); err != nil {
-			return err
-		}
-
-		_, err := tx.Exec(`PRAGMA user_version = 1`)
+		_, err := tx.Exec(`PRAGMA user_version = 2`)
 
 		return err
 	})

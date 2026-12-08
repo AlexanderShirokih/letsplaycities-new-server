@@ -129,6 +129,7 @@ type historyResp struct {
 		StartedAt   int64    `json:"startedAt"`
 		DurationSec int64    `json:"durationSec"`
 		Words       int      `json:"words"`
+		Variant     string   `json:"variant"`
 	} `json:"games"`
 	Next *int64 `json:"next"`
 }
@@ -147,6 +148,27 @@ func (e *testEnv) history(token, query string) historyResp {
 	}
 
 	return h
+}
+
+func TestHistoryVariant(t *testing.T) {
+	e := newTestServer(t)
+	a, b := e.native("dev-a", "Alice"), e.native("dev-b", "Bob")
+	at := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
+
+	for i, variant := range []string{"", "route"} {
+		g := store.Game{
+			StarterID: a.User.ID, InvitedID: b.User.ID, StartedAt: at.Add(time.Duration(i) * time.Minute),
+			Words: 1, Variant: variant,
+		}
+		if _, err := e.store.RecordGame(t.Context(), g); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	h := e.history(a.Token, "")
+	if len(h.Games) != 2 || h.Games[0].Variant != "route" || h.Games[1].Variant != "classic" {
+		t.Fatalf("history: %+v", h.Games)
+	}
 }
 
 func TestHistoryPagination(t *testing.T) {

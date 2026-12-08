@@ -134,6 +134,7 @@ type historyGameJSON struct {
 	StartedAt   int64    `json:"startedAt"`
 	DurationSec int64    `json:"durationSec"`
 	Words       int      `json:"words"`
+	Variant     string   `json:"variant"`
 }
 
 // queryInt64 reads an optional non-negative integer query parameter.
@@ -174,6 +175,7 @@ func (s *Server) handleHistory(w http.ResponseWriter, r *http.Request) {
 			StartedAt:   e.Game.StartedAt.UnixMilli(),
 			DurationSec: int64(e.Game.Duration.Seconds()),
 			Words:       e.Game.Words,
+			Variant:     e.Game.Variant,
 		})
 	}
 

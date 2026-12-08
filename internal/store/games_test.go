@@ -2,6 +2,9 @@ package store
 
 import (
 	"context"
+	"database/sql"
+	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 )
@@ -134,5 +137,63 @@ func TestHistoryCursorOutOfOrder(t *testing.T) {
 				t.Fatalf("order broken at %d: %+v after %+v", i, g, p)
 			}
 		}
+	}
+}
+
+func TestMigrateV1AddsVariant(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "lps.db")
+
+	db, err := sql.Open("sqlite", path)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	v1 := strings.Replace(schema, ",\n    variant      TEXT NOT NULL DEFAULT 'classic'", "", 1)
+	if v1 == schema {
+		t.Fatal("schema has no variant column to strip")
+	}
+
+	for _, q := range []string{
+		v1,
+		`INSERT INTO users(id, name, created_at, last_seen_at) VALUES (1, 'a', 0, 0), (2, 'b', 0, 0)`,
+		`INSERT INTO games(starter_id, invited_id, started_at, duration_sec, words) VALUES (1, 2, 5, 60, 7)`,
+		`PRAGMA user_version = 1`,
+	} {
+		if _, err := db.Exec(q); err != nil {
+			t.Fatalf("%v: %.60s", err, q)
+		}
+	}
+
+	_ = db.Close()
+
+	s, err := Open(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	defer func() { _ = s.Close() }()
+
+	hist, _, err := s.History(context.Background(), 1, 0, 0, 10)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if len(hist) != 1 || hist[0].Game.Words != 7 || hist[0].Game.Variant != "classic" {
+		t.Fatalf("history after migration: %+v", hist)
+	}
+
+	var v int
+	if err := s.db.QueryRow(`PRAGMA user_version`).Scan(&v); err != nil || v != 2 {
+		t.Fatalf("user_version %d, %v", v, err)
+	}
+
+	id, err := s.RecordGame(context.Background(), Game{StarterID: 1, InvitedID: 2, StartedAt: time.Unix(9, 0), Words: 3, Variant: "route"})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	hist, _, _ = s.History(context.Background(), 1, 0, 0, 10)
+	if hist[0].Game.ID != id || hist[0].Game.Variant != "route" {
+		t.Fatalf("route game: %+v", hist[0])
 	}
 }

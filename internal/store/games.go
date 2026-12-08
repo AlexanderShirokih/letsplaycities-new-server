@@ -10,12 +10,19 @@ type Game struct {
 	StartedAt                time.Time
 	Duration                 time.Duration
 	Words                    int
+	// Variant is "classic" or "route"; empty means classic.
+	Variant string
 }
 
 func (s *Store) RecordGame(ctx context.Context, g Game) (int64, error) {
+	variant := g.Variant
+	if variant == "" {
+		variant = "classic"
+	}
+
 	res, err := s.db.ExecContext(ctx,
-		`INSERT INTO games(starter_id, invited_id, started_at, duration_sec, words) VALUES(?, ?, ?, ?, ?)`,
-		g.StarterID, g.InvitedID, ms(g.StartedAt), int64(g.Duration/time.Second), g.Words)
+		`INSERT INTO games(starter_id, invited_id, started_at, duration_sec, words, variant) VALUES(?, ?, ?, ?, ?, ?)`,
+		g.StarterID, g.InvitedID, ms(g.StartedAt), int64(g.Duration/time.Second), g.Words, variant)
 	if err != nil {
 		return 0, err
 	}
@@ -74,7 +81,7 @@ func (s *Store) History(ctx context.Context, userID, with, before int64, limit i
 
 func (s *Store) queryGames(ctx context.Context, userID, with, before int64, limit int) ([]Game, error) {
 	rows, err := s.db.QueryContext(ctx,
-		`SELECT id, starter_id, invited_id, started_at, duration_sec, words FROM games
+		`SELECT id, starter_id, invited_id, started_at, duration_sec, words, variant FROM games
 		 WHERE (starter_id = ?1 OR invited_id = ?1)
 		   AND (?2 = 0 OR starter_id = ?2 OR invited_id = ?2)
 		   AND (?3 = 0 OR (started_at, id) < (SELECT started_at, id FROM games WHERE id = ?3))
@@ -90,7 +97,7 @@ func (s *Store) queryGames(ctx context.Context, userID, with, before int64, limi
 			g            Game
 			started, dur int64
 		)
-		if err := rows.Scan(&g.ID, &g.StarterID, &g.InvitedID, &started, &dur, &g.Words); err != nil {
+		if err := rows.Scan(&g.ID, &g.StarterID, &g.InvitedID, &started, &dur, &g.Words, &g.Variant); err != nil {
 			_ = rows.Close()
 			return nil, err
 		}

@@ -43,7 +43,8 @@ CREATE TABLE games (
     invited_id   INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     started_at   INTEGER NOT NULL,
     duration_sec INTEGER NOT NULL,
-    words        INTEGER NOT NULL
+    words        INTEGER NOT NULL,
+    variant      TEXT NOT NULL DEFAULT 'classic'
 );
 CREATE INDEX games_starter ON games(starter_id, started_at);
 CREATE INDEX games_invited ON games(invited_id, started_at);
