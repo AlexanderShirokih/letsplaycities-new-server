@@ -6,6 +6,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"io"
 	"os"
 	"path/filepath"
@@ -14,6 +15,7 @@ import (
 	"testing"
 
 	"lps/internal/dict"
+	"lps/internal/geo"
 )
 
 func dictBytes(t *testing.T, version int, names ...string) []byte {
@@ -156,6 +158,68 @@ func TestParseRejects(t *testing.T) {
 				t.Fatalf("want %q, got %v", tc.want, err)
 			}
 		})
+	}
+}
+
+// withGeo replaces geo.bin and fixes its checksum in the manifest.
+func withGeo(t *testing.T, good, geoBin []byte) []byte {
+	t.Helper()
+
+	return rewrite(t, good, func(files map[string][]byte) {
+		var m Manifest
+		_ = json.Unmarshal(files["manifest.json"], &m)
+		files["geo.bin"] = geoBin
+		m.Files["geo.bin"] = sum(geoBin)
+		files["manifest.json"], _ = json.Marshal(m)
+	})
+}
+
+func geoBytes(t *testing.T, version uint32, n int) []byte {
+	t.Helper()
+
+	var buf bytes.Buffer
+	if err := geo.Write(&buf, version, make([]geo.Point, n)); err != nil {
+		t.Fatal(err)
+	}
+
+	return buf.Bytes()
+}
+
+func TestParseGeoOnlyProblem(t *testing.T) {
+	good := buildGood(t)
+
+	tests := map[string][]byte{
+		"truncated":  withGeo(t, good, []byte("junk")),
+		"wrong size": withGeo(t, good, geoBytes(t, 5, 3)),
+		"wrong ver":  withGeo(t, good, geoBytes(t, 6, 4)),
+	}
+
+	for name, raw := range tests {
+		t.Run(name, func(t *testing.T) {
+			p, err := Parse(raw)
+
+			var ge *GeoError
+			if p != nil || !errors.As(err, &ge) {
+				t.Fatalf("want a GeoError, got %v %v", p, err)
+			}
+
+			if ge.Pack == nil || !ge.Pack.Dict.Contains("москва") || len(ge.Pack.CitiesDB2) == 0 || ge.Pack.Geo != nil {
+				t.Fatalf("the verified dictionary is not there: %+v", ge.Pack)
+			}
+		})
+	}
+
+	// a manifest that disagrees with cities.db2 is not a geo problem
+	bad := rewrite(t, good, func(files map[string][]byte) {
+		var m Manifest
+		_ = json.Unmarshal(files["manifest.json"], &m)
+		m.Version = 6
+		files["manifest.json"], _ = json.Marshal(m)
+	})
+
+	var ge *GeoError
+	if _, err := Parse(bad); err == nil || errors.As(err, &ge) {
+		t.Fatalf("want a hard error, got %v", err)
 	}
 }
 

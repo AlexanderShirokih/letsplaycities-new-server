@@ -129,13 +129,20 @@ func serve(ctx context.Context, srv *http.Server, ln net.Listener) error {
 // loadDictionary prefers the newest data-N.lpspack in dir; its cities.db2 is the dictionary.
 // Without any pack it falls back to the newest data-N.db2, which keeps deployments that have
 // not built a pack yet working. A pack that fails verification stops the server: silently
-// serving older data would hide a broken deployment.
+// serving older data would hide a broken deployment. The exception is a pack whose coordinates
+// alone are broken: its verified dictionary is used, the pack is not served and Route is off.
 func loadDictionary(dir string) (*dict.Dictionary, string, *pack.Pack, error) {
 	pk, err := pack.LoadLatest(dir)
+
+	var ge *pack.GeoError
 
 	switch {
 	case err == nil:
 		return pk.Dict, "", pk, nil
+	case errors.As(err, &ge):
+		log.Printf("lps-server: warning: pack coordinates are unusable, Route is off and the pack is not served: %v", err)
+
+		return ge.Pack.Dict, "", ge.Pack, nil
 	case !errors.Is(err, pack.ErrNone):
 		return nil, "", nil, err
 	}
@@ -251,6 +258,10 @@ func newHTTPServer(h http.Handler) *http.Server {
 func packMode(pk *pack.Pack) string {
 	if pk == nil {
 		return "none"
+	}
+
+	if pk.Raw == nil {
+		return "dictionary only"
 	}
 
 	return fmt.Sprintf("format %d", pk.Manifest.Format)

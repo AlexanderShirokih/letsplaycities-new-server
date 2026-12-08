@@ -66,6 +66,16 @@ func (s *Server) currentPack() *pack.Pack {
 	return s.d.Pack()
 }
 
+// servablePack returns the pack a client may download; a pack that lost its coordinates only
+// provides the dictionary.
+func (s *Server) servablePack() *pack.Pack {
+	if p := s.currentPack(); p != nil && p.Raw != nil {
+		return p
+	}
+
+	return nil
+}
+
 func (s *Server) handleDictionary(w http.ResponseWriter, _ *http.Request) {
 	if p := s.currentPack(); p != nil {
 		sum := sha256.Sum256(p.CitiesDB2)
@@ -142,7 +152,7 @@ func serveImmutable(w http.ResponseWriter, r *http.Request, b []byte) {
 }
 
 func (s *Server) handlePack(w http.ResponseWriter, _ *http.Request) {
-	p := s.currentPack()
+	p := s.servablePack()
 	if p == nil {
 		writeNotFound(w, "Пакет словаря не загружен")
 
@@ -155,7 +165,7 @@ func (s *Server) handlePack(w http.ResponseWriter, _ *http.Request) {
 }
 
 func (s *Server) handlePackFile(w http.ResponseWriter, r *http.Request) {
-	p := s.currentPack()
+	p := s.servablePack()
 	name, ok := strings.CutSuffix(r.PathValue("file"), ".lpspack")
 	v, err := strconv.Atoi(name)
 

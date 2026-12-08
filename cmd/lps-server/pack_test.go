@@ -1,8 +1,12 @@
 package main
 
 import (
+	"archive/zip"
 	"bytes"
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
 	"io"
 	"net"
 	"net/http"
@@ -125,6 +129,92 @@ func TestCorruptPackStopsStartup(t *testing.T) {
 	if err == nil || !strings.Contains(err.Error(), "data-99.lpspack") {
 		t.Fatalf("want a pack error, got %v", err)
 	}
+}
+
+func TestBrokenGeoStartsClassicOnly(t *testing.T) {
+	cfg := testConfig(t, false)
+	db2 := writeRealPack(t, cfg.DataDir)
+	path := filepath.Join(cfg.DataDir, "data-82.lpspack")
+
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// geo.bin of another version with a good checksum: only the coordinates are wrong
+	var geoBin bytes.Buffer
+	if err := geo.Write(&geoBin, 81, nil); err != nil {
+		t.Fatal(err)
+	}
+
+	broken := repack(t, raw, "geo.bin", geoBin.Bytes())
+	if err := os.WriteFile(path, broken, 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	base := startServer(t, cfg)
+
+	if code, _ := get(t, "http://"+base+"/v1/pack"); code != 404 {
+		t.Fatalf("a broken pack must not be served: %d", code)
+	}
+
+	code, body := get(t, "http://"+base+"/v1/dictionary/82.db2")
+	if code != 200 || !bytes.Equal(body, db2) {
+		t.Fatalf("dictionary: %d, %d bytes", code, len(body))
+	}
+
+	if code, body := get(t, "http://"+base+"/v1/dictionary"); code != 200 || !strings.Contains(string(body), `"version":82`) {
+		t.Fatalf("dictionary meta: %d %s", code, body)
+	}
+
+	a := login(t, base, "device-a", "Alice")
+	a.dial()
+
+	if m := hello(a, `,"features":["route"]`); m["features"] != nil {
+		t.Fatalf("welcome offers route without geo: %v", m)
+	}
+}
+
+// repack replaces one file of a pack and fixes its checksum in the manifest.
+func repack(t *testing.T, raw []byte, name string, content []byte) []byte {
+	t.Helper()
+
+	zr, err := zip.NewReader(bytes.NewReader(raw), int64(len(raw)))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	files := map[string][]byte{}
+
+	for _, f := range zr.File {
+		rc, _ := f.Open()
+		b, _ := io.ReadAll(rc)
+		_ = rc.Close()
+		files[f.Name] = b
+	}
+
+	var m pack.Manifest
+	if err := json.Unmarshal(files["manifest.json"], &m); err != nil {
+		t.Fatal(err)
+	}
+
+	sum := sha256.Sum256(content)
+	m.Files[name] = hex.EncodeToString(sum[:])
+	files[name] = content
+	files["manifest.json"], _ = json.Marshal(m)
+
+	var out bytes.Buffer
+
+	zw := zip.NewWriter(&out)
+
+	for n, b := range files {
+		w, _ := zw.Create(n)
+		_, _ = w.Write(b)
+	}
+
+	_ = zw.Close()
+
+	return out.Bytes()
 }
 
 func hello(c *client, features string) map[string]any {

@@ -141,6 +141,17 @@ func addFile(zw *zip.Writer, name string, b []byte) error {
 	return err
 }
 
+// GeoError reports a pack whose coordinates are unusable while everything else is verified.
+// Pack carries the verified dictionary (without Geo and Raw) so a server can still play classic.
+type GeoError struct {
+	Err  error
+	Pack *Pack
+}
+
+func (e *GeoError) Error() string { return e.Err.Error() }
+
+func (e *GeoError) Unwrap() error { return e.Err }
+
 // Parse verifies and loads a pack: format, the checksum of every file, and that the
 // dictionary and coordinates belong to the manifest's version.
 func Parse(raw []byte) (*Pack, error) {
@@ -186,17 +197,26 @@ func Parse(raw []byte) (*Pack, error) {
 		return nil, fmt.Errorf("pack: %s: %w", fileCities, err)
 	}
 
-	gv, pts, err := geo.Read(bytes.NewReader(files[fileGeo]))
-	if err != nil {
-		return nil, fmt.Errorf("pack: %s: %w", fileGeo, err)
+	if p.Dict.Version != m.Version {
+		return nil, fmt.Errorf("pack: version mismatch: manifest %d, cities.db2 %d", m.Version, p.Dict.Version)
 	}
 
-	if p.Dict.Version != m.Version || int(gv) != m.Version {
-		return nil, fmt.Errorf("pack: version mismatch: manifest %d, cities.db2 %d, geo.bin %d", m.Version, p.Dict.Version, gv)
+	// From here on a problem concerns the coordinates only: the dictionary is verified.
+	geoErr := func(err error) error {
+		return &GeoError{Err: err, Pack: &Pack{Manifest: m, Dict: p.Dict, CitiesDB2: p.CitiesDB2}}
+	}
+
+	gv, pts, err := geo.Read(bytes.NewReader(files[fileGeo]))
+	if err != nil {
+		return nil, geoErr(fmt.Errorf("pack: %s: %w", fileGeo, err))
+	}
+
+	if int(gv) != m.Version {
+		return nil, geoErr(fmt.Errorf("pack: version mismatch: manifest %d, geo.bin %d", m.Version, gv))
 	}
 
 	if len(pts) != len(p.Dict.Cities()) {
-		return nil, fmt.Errorf("pack: geo.bin has %d points for %d cities", len(pts), len(p.Dict.Cities()))
+		return nil, geoErr(fmt.Errorf("pack: geo.bin has %d points for %d cities", len(pts), len(p.Dict.Cities())))
 	}
 
 	p.Geo = pts
