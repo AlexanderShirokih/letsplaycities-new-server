@@ -75,6 +75,19 @@ func TestFailedBuildKeepsExistingPack(t *testing.T) {
 	}
 }
 
+// TestMakefileAllowLists keeps the allow lists of `make pack N=82` equal to the ones the tests use.
+func TestMakefileAllowLists(t *testing.T) {
+	mk, err := os.ReadFile("../../Makefile")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	want := "ALLOW_82 = -allow-renamed нур-султан -allow-listed " + allowListed
+	if !strings.Contains(string(mk), "\n"+want+"\n") {
+		t.Fatalf("Makefile has no line %q", want)
+	}
+}
+
 func TestUsage(t *testing.T) {
 	if code := run(nil, &bytes.Buffer{}, &bytes.Buffer{}); code != exitError {
 		t.Fatal(code)

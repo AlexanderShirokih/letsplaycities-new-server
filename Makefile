@@ -9,8 +9,13 @@ lint:
 
 .PHONY: test build-linux lint
 
-# Build the pack for a dictionary version: make pack N=82 ARGS='-allow-renamed нур-султан'
+# Names that stay in the v82 dictionary on purpose, see pack.Allow. Keep in sync with
+# cmd/lps-pack/main_test.go (TestMakefileAllowLists).
+ALLOW_82 = -allow-renamed нур-султан -allow-listed аризона,делавэр,калифорния,монтана,пенсильвания,флорида,белиз
+
+# Build the pack for a dictionary version: make pack N=82 [ARGS='-allow-renamed a,b']
 pack:
-	go run ./cmd/lps-pack -dict testdata/dict/data-$(N).db2 -data dictdata -cities geodata/cities-geo.tsv -out local/data-$(N).lpspack $(ARGS)
+	mkdir -p local
+	go run ./cmd/lps-pack -dict testdata/dict/data-$(N).db2 -data dictdata -cities geodata/cities-geo.tsv -out local/data-$(N).lpspack $(ALLOW_$(N)) $(ARGS)
 
 .PHONY: pack
