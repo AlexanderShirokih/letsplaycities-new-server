@@ -10,13 +10,11 @@
 package main
 
 import (
-	"bufio"
 	"bytes"
 	"flag"
 	"fmt"
 	"io"
 	"os"
-	"strconv"
 	"strings"
 
 	"lps/internal/dict"
@@ -27,9 +25,6 @@ const (
 	exitOK    = 0
 	exitError = 2
 )
-
-// required are the table columns lps-geo reads.
-var required = []string{"name", "lat", "lon"}
 
 func main() {
 	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))
@@ -68,7 +63,7 @@ func build(dictPath, citiesPath, out string, stdout, stderr io.Writer) error {
 		return err
 	}
 
-	table, err := loadTable(citiesPath)
+	table, err := geo.LoadTable(citiesPath)
 	if err != nil {
 		return err
 	}
@@ -121,82 +116,4 @@ func loadDict(path string) (*dict.Dictionary, error) {
 	defer func() { _ = f.Close() }()
 
 	return dict.Parse(f)
-}
-
-// loadTable reads cities-geo.tsv into name → point.
-func loadTable(path string) (map[string]geo.Point, error) {
-	f, err := os.Open(path)
-	if err != nil {
-		return nil, err
-	}
-	defer func() { _ = f.Close() }()
-
-	sc := bufio.NewScanner(f)
-	if !sc.Scan() {
-		return nil, fmt.Errorf("%s: no header", path)
-	}
-
-	header := strings.Split(sc.Text(), "\t")
-
-	col, err := columnIndex(header)
-	if err != nil {
-		return nil, fmt.Errorf("%s: %w", path, err)
-	}
-
-	table := make(map[string]geo.Point)
-
-	for line := 2; sc.Scan(); line++ {
-		if sc.Text() == "" {
-			continue
-		}
-
-		name, p, err := parseRow(sc.Text(), len(header), col)
-		if err != nil {
-			return nil, fmt.Errorf("%s:%d: %w", path, line, err)
-		}
-
-		if _, dup := table[name]; dup {
-			return nil, fmt.Errorf("%s:%d: duplicate city %q", path, line, name)
-		}
-
-		table[name] = p
-	}
-
-	return table, sc.Err()
-}
-
-// columnIndex maps each required column to its position in header.
-func columnIndex(header []string) (map[string]int, error) {
-	col := make(map[string]int)
-
-	for i, h := range header {
-		col[h] = i
-	}
-
-	for _, name := range required {
-		if _, ok := col[name]; !ok {
-			return nil, fmt.Errorf("header has no %q column", name)
-		}
-	}
-
-	return col, nil
-}
-
-func parseRow(row string, width int, col map[string]int) (string, geo.Point, error) {
-	f := strings.Split(row, "\t")
-	if len(f) != width {
-		return "", geo.Point{}, fmt.Errorf("want %d columns, got %d", width, len(f))
-	}
-
-	lat, err := strconv.ParseFloat(f[col["lat"]], 64)
-	if err != nil {
-		return "", geo.Point{}, fmt.Errorf("lat: %w", err)
-	}
-
-	lon, err := strconv.ParseFloat(f[col["lon"]], 64)
-	if err != nil {
-		return "", geo.Point{}, fmt.Errorf("lon: %w", err)
-	}
-
-	return f[col["name"]], geo.Point{Lat: lat, Lon: lon}, nil
 }
