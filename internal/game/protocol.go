@@ -23,6 +23,18 @@ const (
 	TypeMatch        = "match"
 	TypeGameOver     = "gameOver"
 	TypeError        = "error"
+
+	// TypeWaiting and TypeSkip exist only for clients with the route feature.
+	TypeWaiting = "waiting"
+	TypeSkip    = "skip"
+)
+
+// Game variants and the feature that lets a client play Route.
+const (
+	VariantClassic = "classic"
+	VariantRoute   = "route"
+
+	FeatureRoute = "route"
 )
 
 // Word statuses.
@@ -39,6 +51,9 @@ const (
 	ReasonTimeout      = "timeout"
 	ReasonOpponentLeft = "opponentLeft"
 	ReasonSurrender    = "surrender"
+
+	// ReasonRouteCompleted ends a Route game after the last move.
+	ReasonRouteCompleted = "routeCompleted"
 )
 
 // Invite statuses.
@@ -50,6 +65,9 @@ const (
 	InviteNotFriends = "notFriends"
 	InviteBlocked    = "blocked"
 	InviteExpired    = "expired"
+
+	// InviteOutdated tells a Route inviter that the invitee's app cannot play Route.
+	InviteOutdated = "outdated"
 )
 
 // Friendship values, as in REST /v1/users/{id}.
@@ -95,6 +113,10 @@ type ClientMsg struct {
 	UserID   int64  `json:"userId,omitempty"`
 	Accept   bool   `json:"accept,omitempty"`
 	Text     string `json:"text,omitempty"`
+
+	// Features is sent in hello; Variant in find and invite. An empty Variant is classic.
+	Features []string `json:"features,omitempty"`
+	Variant  string   `json:"variant,omitempty"`
 }
 
 // DecodeClient parses a client frame. It only checks that the frame is a
@@ -132,12 +154,22 @@ type Opponent struct {
 	Friendship string  `json:"friendship"`
 }
 
+// WaitingPlayer is a person waiting for a game in another variant.
+type WaitingPlayer struct {
+	ID         int64   `json:"id"`
+	Name       string  `json:"name"`
+	AvatarHash *string `json:"avatarHash"`
+	Variant    string  `json:"variant"`
+}
+
 // Server messages. The Type field comes first so that "type" is the first
 // key of every encoded frame.
 type (
 	welcomeMsg struct {
 		Type string   `json:"type"`
 		User UserView `json:"user"`
+
+		Features []string `json:"features,omitempty"`
 	}
 
 	typeOnlyMsg struct {
@@ -156,6 +188,9 @@ type (
 		Opponent    Opponent `json:"opponent"`
 		YouStart    bool     `json:"youStart"`
 		MoveTimeSec int      `json:"moveTimeSec"`
+
+		Variant        string `json:"variant,omitempty"`
+		MovesPerPlayer int    `json:"movesPerPlayer,omitempty"`
 	}
 
 	textMsg struct {
@@ -163,6 +198,17 @@ type (
 		By     int64  `json:"by"`
 		Text   string `json:"text"`
 		Status string `json:"status,omitempty"`
+		Km     *int   `json:"km,omitempty"`
+	}
+
+	skipMsg struct {
+		Type string `json:"type"`
+		By   int64  `json:"by"`
+	}
+
+	waitingMsg struct {
+		Type    string          `json:"type"`
+		Players []WaitingPlayer `json:"players"`
 	}
 
 	gameOverMsg struct {
@@ -171,6 +217,8 @@ type (
 		Loser       int64  `json:"loser"`
 		Words       int    `json:"words"`
 		DurationSec int    `json:"durationSec"`
+
+		Km map[int64]int `json:"km,omitempty"`
 	}
 
 	errorMsg struct {
@@ -233,4 +281,44 @@ func GameOver(reason string, loser int64, words, durationSec int) []byte {
 // Error reports a protocol error with a machine-readable code.
 func Error(code string) []byte {
 	return encode(errorMsg{Type: TypeError, Code: code})
+}
+
+// WelcomeWith is Welcome with the features the server offers.
+func WelcomeWith(u UserView, features []string) []byte {
+	return encode(welcomeMsg{Type: TypeWelcome, User: u, Features: features})
+}
+
+// MatchRoute announces a created Route game.
+func MatchRoute(gameID int64, opp Opponent, youStart bool, moveTimeSec, movesPerPlayer int) []byte {
+	return encode(matchMsg{
+		Type: TypeMatch, GameID: gameID, Opponent: opp, YouStart: youStart, MoveTimeSec: moveTimeSec,
+		Variant: VariantRoute, MovesPerPlayer: movesPerPlayer,
+	})
+}
+
+// WordKm reports an accepted move of a Route game with the kilometers it brought.
+func WordKm(by int64, text string, km int) []byte {
+	return encode(textMsg{Type: TypeWord, By: by, Text: text, Status: WordAccepted, Km: &km})
+}
+
+// Skip reports that the move of player by was skipped on timeout.
+func Skip(by int64) []byte {
+	return encode(skipMsg{Type: TypeSkip, By: by})
+}
+
+// Waiting lists the people waiting in other variants. players may be empty.
+func Waiting(players []WaitingPlayer) []byte {
+	if players == nil {
+		players = []WaitingPlayer{}
+	}
+
+	return encode(waitingMsg{Type: TypeWaiting, Players: players})
+}
+
+// GameOverRoute ends a Route game; loser 0 is a draw. km is the score of every player.
+func GameOverRoute(reason string, loser int64, words, durationSec int, km map[int64]int) []byte {
+	return encode(gameOverMsg{
+		Type: TypeGameOver, Reason: reason, Loser: loser,
+		Words: words, DurationSec: durationSec, Km: km,
+	})
 }

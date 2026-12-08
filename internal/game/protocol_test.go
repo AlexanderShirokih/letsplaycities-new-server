@@ -68,6 +68,19 @@ func TestServerFixtures(t *testing.T) {
 		"chat":     Chat(12408, "Хороший ход!"),
 		"gameOver": GameOver(ReasonTimeout, 12408, 17, 412),
 		"error":    Error(ErrCodeBadMessage),
+
+		"welcome-route": WelcomeWith(UserView{
+			ID: 14397, Name: "Мария", AvatarHash: &avatar,
+			Provider: "google", LastSeenAt: 1762560000000,
+		}, []string{FeatureRoute}),
+		"waiting": Waiting([]WaitingPlayer{{ID: 12408, Name: "Дмитрий", Variant: VariantClassic}}),
+		"match-route": MatchRoute(58231, Opponent{
+			ID: 12408, Name: "Дмитрий", Friendship: FriendshipFriends,
+		}, true, 92, 15),
+		"word-route": WordKm(14397, "Архангельск", 634),
+		"skip":       Skip(12408),
+		"gameOver-route": GameOverRoute(ReasonRouteCompleted, 12408, 26, 1204,
+			map[int64]int{14397: 11350, 12408: 9120}),
 	}
 
 	names := fixtureNames(t, "server")
@@ -88,7 +101,8 @@ func TestServerFixtures(t *testing.T) {
 			t.Errorf("server-%s: got %s, want %v", name, got, want)
 		}
 
-		if !bytes.HasPrefix(got, []byte(`{"type":"`+name+`"`)) {
+		typ, _, _ := strings.Cut(name, "-")
+		if !bytes.HasPrefix(got, []byte(`{"type":"`+typ+`"`)) {
 			t.Errorf("server-%s: type is not the first key: %s", name, got)
 		}
 	}
@@ -96,11 +110,22 @@ func TestServerFixtures(t *testing.T) {
 
 func TestClientFixtures(t *testing.T) {
 	names := fixtureNames(t, "client")
-	if len(names) != len(clientTypes) {
+
+	plain := 0
+
+	for _, name := range names {
+		if !strings.Contains(name, "-") {
+			plain++
+		}
+	}
+
+	if plain != len(clientTypes) {
 		t.Fatalf("fixtures %v, client types %d", names, len(clientTypes))
 	}
 
 	for _, name := range names {
+		typ, _, _ := strings.Cut(name, "-")
+
 		msg, err := DecodeClient(readFixture(t, "client-"+name+".json"))
 		if err != nil {
 			t.Errorf("client-%s: %v", name, err)
@@ -108,7 +133,7 @@ func TestClientFixtures(t *testing.T) {
 			continue
 		}
 
-		if msg.Type != name {
+		if msg.Type != typ {
 			t.Errorf("client-%s: type %q", name, msg.Type)
 		}
 	}
@@ -121,8 +146,41 @@ func TestDecodeClientFields(t *testing.T) {
 	}
 
 	want := ClientMsg{Type: TypeHello, Protocol: 1, Client: "lps-flutter/2.0.0", Name: "Александр"}
-	if msg != want {
+	if !reflect.DeepEqual(msg, want) {
 		t.Errorf("got %+v, want %+v", msg, want)
+	}
+}
+
+func TestDecodeRouteFields(t *testing.T) {
+	hello, err := DecodeClient(readFixture(t, "client-hello-route.json"))
+	if err != nil || !reflect.DeepEqual(hello.Features, []string{FeatureRoute}) {
+		t.Errorf("hello: %+v, %v", hello, err)
+	}
+
+	find, err := DecodeClient(readFixture(t, "client-find-route.json"))
+	if err != nil || find.Variant != VariantRoute {
+		t.Errorf("find: %+v, %v", find, err)
+	}
+}
+
+func TestWaitingEmptyListIsNotNull(t *testing.T) {
+	if got := string(Waiting(nil)); got != `{"type":"waiting","players":[]}` {
+		t.Errorf("got %s", got)
+	}
+}
+
+func TestOldMessagesCarryNoRouteFields(t *testing.T) {
+	for name, b := range map[string][]byte{
+		"welcome":  Welcome(UserView{ID: 1}),
+		"match":    Match(1, Opponent{ID: 2}, true, 92),
+		"word":     Word(1, "a", WordAccepted),
+		"gameOver": GameOver(ReasonTimeout, 1, 2, 3),
+	} {
+		for _, k := range []string{"features", "variant", "movesPerPlayer", "km"} {
+			if _, ok := toMap(t, b)[k]; ok {
+				t.Errorf("%s has %s: %s", name, k, b)
+			}
+		}
 	}
 }
 
