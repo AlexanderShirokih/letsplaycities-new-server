@@ -31,6 +31,7 @@ type Room struct {
 	clk      Clock
 	onTimer  func(roomID int64, move int)
 
+	rules     Rules
 	used      map[string]struct{}
 	last      string
 	turn      int
@@ -42,13 +43,22 @@ type Room struct {
 	duration  time.Duration
 }
 
+// RoomOption customizes a room.
+type RoomOption func(*Room)
+
+// WithRules sets the rules of the room; without it the room plays classic.
+func WithRules(rules Rules) RoomOption {
+	return func(r *Room) { r.rules = rules }
+}
+
 // NewRoom creates a room. starterSeenByInvited is the Opponent sent to the
 // invited player (it describes the starter); invitedSeenByStarter is the
 // other way round.
 func NewRoom(id int64, starter, invited Seat, starterSeenByInvited, invitedSeenByStarter Opponent,
 	d *dict.Dictionary, moveTime time.Duration, clk Clock, onTimer func(roomID int64, move int),
+	opts ...RoomOption,
 ) *Room {
-	return &Room{
+	r := &Room{
 		ID:       id,
 		seats:    [2]Seat{starter, invited},
 		seenBy:   [2]Opponent{invitedSeenByStarter, starterSeenByInvited},
@@ -56,17 +66,31 @@ func NewRoom(id int64, starter, invited Seat, starterSeenByInvited, invitedSeenB
 		moveTime: moveTime,
 		clk:      clk,
 		onTimer:  onTimer,
+		rules:    classicRules{},
 		used:     make(map[string]struct{}),
 	}
+
+	for _, o := range opts {
+		o(r)
+	}
+
+	return r
 }
+
+func (r *Room) isRoute() bool { return r.rules.Variant() == VariantRoute }
 
 // Start announces the match to both players and arms the move timer.
 func (r *Room) Start() {
 	r.startedAt = r.clk.Now()
 	sec := int(r.moveTime / time.Second)
 
-	r.seats[0].Send(Match(r.ID, r.seenBy[0], true, sec))
-	r.seats[1].Send(Match(r.ID, r.seenBy[1], false, sec))
+	if r.isRoute() {
+		r.seats[0].Send(MatchRoute(r.ID, r.seenBy[0], true, sec, movesPerPlayer))
+		r.seats[1].Send(MatchRoute(r.ID, r.seenBy[1], false, sec, movesPerPlayer))
+	} else {
+		r.seats[0].Send(Match(r.ID, r.seenBy[0], true, sec))
+		r.seats[1].Send(Match(r.ID, r.seenBy[1], false, sec))
+	}
 
 	r.armTimer()
 }
@@ -130,11 +154,29 @@ func (r *Room) accept(idx int, word string) {
 	r.move++
 	r.turn = 1 - idx
 
-	msg := Word(r.seats[idx].UserID(), word, WordAccepted)
+	by := r.seats[idx].UserID()
+	km := r.rules.Accepted(by, word)
+
+	msg := Word(by, word, WordAccepted)
+	if r.isRoute() {
+		msg = WordKm(by, word, km)
+	}
+
 	r.seats[0].Send(msg)
 	r.seats[1].Send(msg)
 
+	if r.rules.Over() {
+		r.finishRoute()
+
+		return
+	}
+
 	r.armTimer()
+}
+
+func (r *Room) finishRoute() {
+	loser, _ := r.rules.Result()
+	r.finish(ReasonRouteCompleted, loser)
 }
 
 // Chat relays a chat message to the opponent unless the players block each
@@ -148,15 +190,38 @@ func (r *Room) Chat(from int64, text string, blocked bool) {
 	r.seats[1-idx].Send(Chat(from, text))
 }
 
-// Timer ends the game by timeout if move is still the current move.
+// Timer handles the end of the move time if move is still the current move: the rules decide
+// whether the move is skipped or the player loses. It reports whether the game is over.
 func (r *Room) Timer(move int) (finished bool) {
 	if r.finished || move != r.move {
 		return false
 	}
 
-	r.finish(ReasonTimeout, r.seats[r.turn].UserID())
+	by := r.seats[r.turn].UserID()
 
-	return true
+	if !r.rules.Timeout(by) {
+		r.finish(ReasonTimeout, by)
+
+		return true
+	}
+
+	r.rules.Skipped(by)
+	r.move++
+	r.turn = 1 - r.turn
+
+	msg := Skip(by)
+	r.seats[0].Send(msg)
+	r.seats[1].Send(msg)
+
+	if r.rules.Over() {
+		r.finishRoute()
+
+		return true
+	}
+
+	r.armTimer()
+
+	return false
 }
 
 // Leave ends the game; the player who leaves loses. reason is
@@ -184,6 +249,7 @@ func (r *Room) Result() (store.Game, bool) {
 		StartedAt: r.startedAt,
 		Duration:  d,
 		Words:     r.words,
+		Variant:   r.rules.Variant(),
 	}, r.words > 0
 }
 
@@ -200,6 +266,10 @@ func (r *Room) finish(reason string, loser int64) {
 	}
 
 	msg := GameOver(reason, loser, r.words, int(r.duration/time.Second))
+	if _, km := r.rules.Result(); km != nil {
+		msg = GameOverRoute(reason, loser, r.words, int(r.duration/time.Second), km)
+	}
+
 	r.seats[0].Send(msg)
 	r.seats[1].Send(msg)
 }
