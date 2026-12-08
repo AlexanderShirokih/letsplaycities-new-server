@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -50,6 +51,27 @@ func TestRenamedInDictionaryFailsWithoutAllow(t *testing.T) {
 
 	if code != exitError || !strings.Contains(stderr.String(), `renamed "нур-султан" is in the dictionary`) {
 		t.Fatalf("exit %d: %s", code, stderr.String())
+	}
+}
+
+func TestFailedBuildKeepsExistingPack(t *testing.T) {
+	dir := t.TempDir()
+	out := filepath.Join(dir, "data-82.lpspack")
+
+	if err := os.WriteFile(out, []byte("the good pack"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	// no -allow-renamed: validation fails
+	code := run([]string{"-dict", dictPath, "-data", dataDir, "-cities", citiesPath, "-out", out}, &bytes.Buffer{}, &bytes.Buffer{})
+
+	got, err := os.ReadFile(out)
+	if code != exitError || err != nil || string(got) != "the good pack" {
+		t.Fatalf("exit %d, file %q, %v", code, got, err)
+	}
+
+	if entries, _ := os.ReadDir(dir); len(entries) != 1 {
+		t.Fatalf("temporary files left: %v", entries)
 	}
 }
 

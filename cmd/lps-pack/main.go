@@ -11,10 +11,12 @@
 package main
 
 import (
+	"bytes"
 	"flag"
 	"fmt"
 	"io"
 	"os"
+	"path/filepath"
 	"strings"
 
 	"lps/internal/geo"
@@ -86,34 +88,54 @@ func build(dictPath, dataDir, citiesPath, out string, allow pack.Allow, stdout i
 		return err
 	}
 
-	f, err := os.Create(out)
-	if err != nil {
+	var buf bytes.Buffer
+	if err := pack.Build(&buf, raw, table, data, allow); err != nil {
 		return err
 	}
 
-	if err := pack.Build(f, raw, table, data, allow); err != nil {
-		_ = f.Close()
-		_ = os.Remove(out)
+	built := buf.Bytes()
 
-		return err
-	}
-
-	if err := f.Close(); err != nil {
-		return err
-	}
-
-	built, err := os.ReadFile(out)
-	if err != nil {
-		return err
-	}
-
-	// Read the file back the way the server will.
+	// Read it back the way the server will, before anything is replaced.
 	p, err := pack.Parse(built)
 	if err != nil {
+		return err
+	}
+
+	if err := replaceFile(out, built); err != nil {
 		return err
 	}
 
 	_, _ = fmt.Fprintf(stdout, "%s: version %d, %d cities, %d bytes\n", out, p.Manifest.Version, len(p.Geo), len(built))
 
 	return nil
+}
+
+// replaceFile writes b to a temporary file next to path and renames it over path, so a failure
+// never leaves a half-written or missing file.
+func replaceFile(path string, b []byte) error {
+	f, err := os.CreateTemp(filepath.Dir(path), ".lps-pack-*.tmp")
+	if err != nil {
+		return err
+	}
+
+	tmp := f.Name()
+
+	_, err = f.Write(b)
+	if cerr := f.Close(); err == nil {
+		err = cerr
+	}
+
+	if err == nil {
+		err = os.Chmod(tmp, 0o644)
+	}
+
+	if err == nil {
+		err = os.Rename(tmp, path)
+	}
+
+	if err != nil {
+		_ = os.Remove(tmp)
+	}
+
+	return err
 }
