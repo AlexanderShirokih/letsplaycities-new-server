@@ -126,3 +126,74 @@ func TestCorruptPackStopsStartup(t *testing.T) {
 		t.Fatalf("want a pack error, got %v", err)
 	}
 }
+
+func hello(c *client, features string) map[string]any {
+	c.send(`{"type":"hello","protocol":1,"client":"e2e"` + features + `}`)
+
+	return c.expect("welcome")
+}
+
+func TestRouteOffWithoutPack(t *testing.T) {
+	base := startServer(t, testConfig(t, true))
+	a := login(t, base, "device-a", "Alice")
+	a.dial()
+
+	if m := hello(a, `,"features":["route"]`); m["features"] != nil {
+		t.Fatalf("welcome offers route without geo: %v", m)
+	}
+
+	a.send(`{"type":"find","variant":"route"}`)
+	a.expect("error")
+}
+
+func TestRouteGameEndToEnd(t *testing.T) {
+	cfg := testConfig(t, false)
+	writeRealPack(t, cfg.DataDir)
+	base := startServer(t, cfg)
+	a, b := login(t, base, "device-a", "Alice"), login(t, base, "device-b", "Bob")
+
+	for _, c := range []*client{a, b} {
+		c.dial()
+
+		if m := hello(c, `,"features":["route"]`); m["features"] == nil {
+			t.Fatalf("welcome has no features: %v", m)
+		}
+
+		c.send(`{"type":"find","variant":"route"}`)
+		c.expect("queued")
+	}
+
+	if m := a.expect("match"); m["variant"] != "route" || m["movesPerPlayer"] != float64(15) || m["youStart"] != true {
+		t.Fatalf("match: %v", m)
+	}
+
+	b.expect("match")
+
+	a.send(`{"type":"word","text":"москва"}`)
+
+	if m := b.expect("word"); m["km"] != float64(0) {
+		t.Fatalf("first word: %v", m)
+	}
+
+	a.expect("word")
+	b.send(`{"type":"word","text":"анапа"}`)
+
+	m := a.expect("word")
+	if km, _ := m["km"].(float64); km < 1000 || km > 1500 {
+		t.Fatalf("москва - анапа: %v", m)
+	}
+
+	b.send(`{"type":"leave"}`)
+
+	over := a.expect("gameOver")
+	score, _ := over["km"].(map[string]any)
+
+	if over["reason"] != "surrender" || over["loser"] != float64(b.id) || score[itoa(b.id)] != m["km"] {
+		t.Fatalf("gameOver: %v", over)
+	}
+
+	hist, _ := a.request("GET", "/v1/history", nil)["games"].([]any)
+	if len(hist) != 1 || hist[0].(map[string]any)["variant"] != "route" {
+		t.Fatalf("history: %v", hist)
+	}
+}

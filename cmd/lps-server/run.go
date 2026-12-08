@@ -18,6 +18,7 @@ import (
 	"lps/internal/dict"
 	"lps/internal/fcm"
 	"lps/internal/game"
+	"lps/internal/geo"
 	"lps/internal/pack"
 	"lps/internal/store"
 )
@@ -52,15 +53,18 @@ func run(ctx context.Context, cfg config.Config, ln net.Listener, clk game.Clock
 		return err
 	}
 
-	hub := game.NewHub(hubConfig(cfg), st, d, push, clk)
+	hcfg := hubConfig(cfg)
+	hcfg.Geo = loadGeo(pk)
+
+	hub := game.NewHub(hcfg, st, d, push, clk)
 
 	nBots, err := addBots(cfg, hub, d, clk)
 	if err != nil {
 		return err
 	}
 
-	log.Printf("lps-server: listening on %s, tls=%s, dictionary v%d, pack=%s, bots=%d, push=%s",
-		ln.Addr(), tlsMode(cfg), d.Version, packMode(pk), nBots, pushMode(cfg))
+	log.Printf("lps-server: listening on %s, tls=%s, dictionary v%d, pack=%s, route=%s, bots=%d, push=%s",
+		ln.Addr(), tlsMode(cfg), d.Version, packMode(pk), routeMode(hcfg.Geo), nBots, pushMode(cfg))
 
 	hubCtx, stopHub := context.WithCancel(context.Background())
 	hubDone := make(chan struct{})
@@ -250,4 +254,31 @@ func packMode(pk *pack.Pack) string {
 	}
 
 	return fmt.Sprintf("format %d", pk.Manifest.Format)
+}
+
+// loadGeo indexes the coordinates of the pack. Without them the server still plays classic and does
+// not offer Route to clients.
+func loadGeo(pk *pack.Pack) *geo.Index {
+	if pk == nil || len(pk.Geo) == 0 {
+		log.Printf("lps-server: warning: no geo data, Route is off")
+
+		return nil
+	}
+
+	idx, err := geo.NewIndex(pk.Dict, pk.Manifest.Version, pk.Geo)
+	if err != nil {
+		log.Printf("lps-server: warning: Route is off: %v", err)
+
+		return nil
+	}
+
+	return idx
+}
+
+func routeMode(idx *geo.Index) string {
+	if idx == nil {
+		return "off"
+	}
+
+	return "on"
 }
