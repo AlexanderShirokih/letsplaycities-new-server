@@ -296,7 +296,7 @@ func (h *Hub) hello(s *session, m ClientMsg) {
 	s.state = stateIdle
 	s.route = h.cfg.Geo != nil && slices.Contains(m.Features, FeatureRoute)
 
-	if h.cfg.Geo != nil {
+	if s.route {
 		s.Send(WelcomeWith(userView(s.user), []string{FeatureRoute}))
 
 		return

@@ -76,12 +76,20 @@ func wantWaiting(t *testing.T, c *fakeConn, want ...waitID) {
 func TestWelcomeFeatures(t *testing.T) {
 	f := newRouteHubFixture(t)
 
-	// every client is told what the server offers, the old ones just do not read it
-	for _, c := range []*fakeConn{f.loginNew(userA), f.login(userB)} {
-		m := wantType(t, c, TypeWelcome)
-		if got, _ := m["features"].([]any); len(got) != 1 || got[0] != FeatureRoute {
-			t.Errorf("welcome: %v", m)
-		}
+	// only a client that sent the route feature is told about it
+	m := wantType(t, f.loginNew(userA), TypeWelcome)
+	if got, _ := m["features"].([]any); len(got) != 1 || got[0] != FeatureRoute {
+		t.Errorf("welcome: %v", m)
+	}
+
+	// an old client gets the very same welcome as before
+	old := f.login(userB)
+	if m := wantType(t, old, TypeWelcome); m["features"] != nil {
+		t.Errorf("old client welcome: %v", m)
+	}
+
+	if bytes.Contains(old.msgs[len(old.msgs)-1], []byte("features")) {
+		t.Errorf("old client welcome: %s", old.msgs[len(old.msgs)-1])
 	}
 
 	// a server without geo offers nothing
