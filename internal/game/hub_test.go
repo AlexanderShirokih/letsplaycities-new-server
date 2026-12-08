@@ -3,6 +3,7 @@ package game
 import (
 	"context"
 	"errors"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -68,6 +69,29 @@ type fakeStore struct {
 	rels  map[relKey]store.Relation
 	games []store.Game
 	err   error
+
+	relCalls, blockCalls int
+}
+
+func (s *fakeStore) BlockedAmong(_ context.Context, ids []int64) (map[[2]int64]struct{}, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	s.blockCalls++
+
+	if s.err != nil {
+		return nil, s.err
+	}
+
+	pairs := make(map[[2]int64]struct{})
+
+	for k, r := range s.rels {
+		if r.Blocked != store.BlockedNone && slices.Contains(ids, k.viewer) && slices.Contains(ids, k.other) {
+			pairs[store.BlockKey(k.viewer, k.other)] = struct{}{}
+		}
+	}
+
+	return pairs, nil
 }
 
 func (s *fakeStore) User(_ context.Context, id int64) (store.User, error) {
@@ -89,6 +113,8 @@ func (s *fakeStore) User(_ context.Context, id int64) (store.User, error) {
 func (s *fakeStore) Relation(_ context.Context, viewer, other int64) (store.Relation, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+
+	s.relCalls++
 
 	if s.err != nil {
 		return store.Relation{}, s.err

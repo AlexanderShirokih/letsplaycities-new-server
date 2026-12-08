@@ -24,17 +24,19 @@ func (h *Hub) syncWaiting() {
 
 	queued := h.allQueued()
 
+	blocked, err := h.blockedAmong(queued)
+	if err != nil {
+		log.Printf("game: waiting lists: %v", err)
+
+		return
+	}
+
 	for _, s := range queued {
 		if !s.route {
 			continue
 		}
 
-		players, err := h.waitingFor(s, queued)
-		if err != nil {
-			log.Printf("game: waiting list for user %d: %v", s.user.ID, err)
-
-			continue
-		}
+		players := waitingFor(s, queued, blocked)
 
 		ids := make([]waitID, len(players))
 		for i, p := range players {
@@ -63,9 +65,22 @@ func (h *Hub) allQueued() []*session {
 	return all
 }
 
+// blockedAmong fetches, in one query, the pairs of the sessions that block each other either way.
+func (h *Hub) blockedAmong(queued []*session) (map[[2]int64]struct{}, error) {
+	ids := make([]int64, len(queued))
+	for i, q := range queued {
+		ids[i] = q.user.ID
+	}
+
+	ctx, cancel := h.callCtx()
+	defer cancel()
+
+	return h.st.BlockedAmong(ctx, ids)
+}
+
 // waitingFor lists the queued players of other variants that s is not blocked with. Bots never
 // queue, so they are not listed.
-func (h *Hub) waitingFor(s *session, queued []*session) ([]WaitingPlayer, error) {
+func waitingFor(s *session, queued []*session, blocked map[[2]int64]struct{}) []WaitingPlayer {
 	var players []WaitingPlayer
 
 	for _, q := range queued {
@@ -73,12 +88,7 @@ func (h *Hub) waitingFor(s *session, queued []*session) ([]WaitingPlayer, error)
 			continue
 		}
 
-		rel, err := h.relation(s.user.ID, q.user.ID)
-		if err != nil {
-			return nil, err
-		}
-
-		if rel.Blocked != store.BlockedNone {
+		if _, ok := blocked[store.BlockKey(s.user.ID, q.user.ID)]; ok {
 			continue
 		}
 
@@ -87,5 +97,5 @@ func (h *Hub) waitingFor(s *session, queued []*session) ([]WaitingPlayer, error)
 		})
 	}
 
-	return players, nil
+	return players
 }

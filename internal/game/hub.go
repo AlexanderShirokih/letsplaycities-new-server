@@ -26,6 +26,9 @@ type HubStore interface {
 	User(ctx context.Context, id int64) (store.User, error)
 	Relation(ctx context.Context, viewer, other int64) (store.Relation, error)
 	RecordGame(ctx context.Context, g store.Game) (int64, error)
+
+	// BlockedAmong returns the pairs among ids where either blocked the other, see store.BlockKey.
+	BlockedAmong(ctx context.Context, ids []int64) (map[[2]int64]struct{}, error)
 }
 
 // Conn is a player's connection: a WebSocket transport or a bot.

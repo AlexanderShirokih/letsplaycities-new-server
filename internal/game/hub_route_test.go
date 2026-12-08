@@ -217,6 +217,40 @@ func TestWaitingExcludesBlocked(t *testing.T) {
 	}
 }
 
+func TestWaitingRebuildIsOneBatchedQuery(t *testing.T) {
+	f := newRouteHubFixture(t)
+	f.loginNew(userA)
+	f.loginNew(userB)
+	f.loginNew(userC)
+	f.loginNew(userD)
+	f.st.block(userA, userD)
+	f.st.block(userA, userC)
+	f.st.block(userB, userD)
+
+	f.find(userA, VariantRoute)
+	f.find(userB, VariantClassic)
+	f.find(userC, VariantRoute)
+	f.find(userD, VariantClassic)
+
+	f.st.mu.Lock()
+	rel, blk := f.st.relCalls, f.st.blockCalls
+	f.st.mu.Unlock()
+
+	for _, s := range f.hub.sessions {
+		s.waitSent = nil
+	}
+
+	f.hub.waitDirty = true
+	f.hub.syncWaiting()
+
+	f.st.mu.Lock()
+	defer f.st.mu.Unlock()
+
+	if f.st.relCalls != rel || f.st.blockCalls != blk+1 {
+		t.Fatalf("rebuild made %d relation and %d batched queries", f.st.relCalls-rel, f.st.blockCalls-blk)
+	}
+}
+
 func TestWaitingKeepsFIFOOrder(t *testing.T) {
 	f := newRouteHubFixture(t)
 	ca := f.loginNew(userA)

@@ -3,6 +3,7 @@ package store
 import (
 	"context"
 	"database/sql"
+	"strings"
 	"time"
 )
 
@@ -117,6 +118,53 @@ func (s *Store) blockedBetween(ctx context.Context, viewer, other int64) (Blocke
 	}
 
 	return BlockedNone, nil
+}
+
+// BlockedAmong returns the pairs of the given users where either blocked the other, each pair as
+// [2]int64{lower id, higher id}. It is one query for any number of users.
+func (s *Store) BlockedAmong(ctx context.Context, ids []int64) (map[[2]int64]struct{}, error) {
+	pairs := make(map[[2]int64]struct{})
+	if len(ids) < 2 {
+		return pairs, nil
+	}
+
+	marks := strings.TrimSuffix(strings.Repeat("?,", len(ids)), ",")
+	args := make([]any, 0, 2*len(ids))
+
+	for range 2 {
+		for _, id := range ids {
+			args = append(args, id)
+		}
+	}
+
+	rows, err := s.db.QueryContext(ctx,
+		`SELECT blocker_id, blocked_id FROM blocks WHERE blocker_id IN (`+marks+`) AND blocked_id IN (`+marks+`)`,
+		args...)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = rows.Close() }()
+
+	for rows.Next() {
+		var a, b int64
+
+		if err := rows.Scan(&a, &b); err != nil {
+			return nil, err
+		}
+
+		pairs[BlockKey(a, b)] = struct{}{}
+	}
+
+	return pairs, rows.Err()
+}
+
+// BlockKey is the key of a pair in the result of BlockedAmong.
+func BlockKey(a, b int64) [2]int64 {
+	if a > b {
+		a, b = b, a
+	}
+
+	return [2]int64{a, b}
 }
 
 // Friends returns accepted friends and pending requests in either direction, ordered by name.

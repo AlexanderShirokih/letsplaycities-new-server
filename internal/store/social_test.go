@@ -149,3 +149,25 @@ func TestReRequestAfterFriends(t *testing.T) {
 		}
 	}
 }
+
+func TestBlockedAmong(t *testing.T) {
+	s := openMem(t)
+	ctx := context.Background()
+	u := mkUsers(t, s, "A", "B", "C", "D")
+
+	_ = s.Block(ctx, u[1], u[0]) // either direction counts
+	_ = s.Block(ctx, u[2], u[3]) // outside the asked set
+
+	got, err := s.BlockedAmong(ctx, u[:3])
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if _, ok := got[BlockKey(u[0], u[1])]; !ok || len(got) != 1 {
+		t.Fatalf("blocked pairs %v", got)
+	}
+
+	if got, err := s.BlockedAmong(ctx, u[:1]); err != nil || len(got) != 0 {
+		t.Fatalf("single user: %v %v", got, err)
+	}
+}
