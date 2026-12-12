@@ -1,9 +1,7 @@
 name	country_id	lat	lon	source	geonameid	wikidata	url	iso	population	feature	admin1	timezone	name_en
-аз-залак	0	26.05000	50.48300	web			https://en.wikipedia.org/wiki/Zallaq						
 албан	0	45.78786	5.94528	geonames	3038276			FR	2854	PPL	Auvergne-Rhône-Alpes	Europe/Paris	Albens
 аль кхобар	0	26.30000	50.21667	web			https://ru.wikipedia.org/wiki/Эль-Хубар						
 аль-джасра	0	26.16700	50.45000	web			https://en.wikipedia.org/wiki/Jasra						
-аннотто-бей	0	18.27028	-76.77056	web			https://en.wikipedia.org/wiki/Annotto_Bay						
 анс-дэно	0	18.50000	-74.45000	web			https://en.wikipedia.org/wiki/Anse-d'Hainault						
 ар-румайса	0	31.52093	45.20169	web			https://en.wikipedia.org/wiki/Al-Rumaitha						
 баа атолл	0	5.13300	72.95000	web			https://en.wikipedia.org/wiki/Baa_Atoll						
@@ -16,7 +14,6 @@ name	country_id	lat	lon	source	geonameid	wikidata	url	iso	population	feature	adm
 библос	0	34.12111	35.64806	geonames	273203	Q173532		LB	20784	PPLA2	Mount Lebanon	Asia/Beirut	Byblos
 биджов	0	40.50820	48.55826	geonames	586976			AZ		PPL	Agsu District	Asia/Baku	Bico
 бохол	0	9.90000	124.20000	web			https://en.wikipedia.org/wiki/Bohol						
-брза	0	42.85808	21.88724	geonames	792221	Q2927239		RS		PPL	Central Serbia	Europe/Belgrade	Brza
 брив	0	45.15830	1.53210	web			https://en.wikipedia.org/wiki/Brive-la-Gaillarde						
 бриджвотер	0	46.42782	-67.84336	geonames	4959274	Q913937		US	636	PPL	Maine	America/New_York	Bridgewater
 брюс	0	44.43802	-96.89006	geonames	5226557	Q3116822		US	208	PPL	South Dakota	America/Chicago	Bruce
@@ -47,7 +44,6 @@ name	country_id	lat	lon	source	geonameid	wikidata	url	iso	population	feature	adm
 каттакурган	0	39.90546	66.26556	geonames	1216982			UZ	90600	PPLA2	Samarqand Region	Asia/Samarkand	Kattaqo'rg'on Shahri
 кенду-бей	0	-0.36180	34.65272	geonames	192967	Q616198		KE	6064	PPL	Homa Bay County	Africa/Nairobi	Kendu Bay
 кер-дален	0	47.69278	-116.78000	web			https://en.wikipedia.org/wiki/Coeur_d'Alene,_Idaho						
-керала	0	49.14262	51.12702	geonames	12348894			KZ		PPL	West Kazakhstan	Asia/Oral	Kerala
 керикотильо	0	-4.83997	-80.64997	web			https://es.wikipedia.org/wiki/Querecotillo						
 кескоф	0	18.45056	-72.28694	web			https://en.wikipedia.org/wiki/Kenscoff						
 кибитоке	0	-2.88861	29.12000	web			https://en.wikipedia.org/wiki/Cibitoke						
@@ -55,7 +51,6 @@ name	country_id	lat	lon	source	geonameid	wikidata	url	iso	population	feature	adm
 кияби	0	9.45139	18.94472	web			https://en.wikipedia.org/wiki/Kyab%C3%A9						
 кламат	0	41.52651	-124.03841	geonames	5566342	Q2323357		US	779	PPL	California	America/Los_Angeles	Klamath
 кларксвилль	0	36.52972	-87.35944	web			https://en.wikipedia.org/wiki/Clarksville,_Tennessee						
-климовск	0	55.36352	37.52984	geonames	547560			RU	55206	PPL	Moscow Oblast	Europe/Moscow	Klimovsk
 клунгкунг	0	-8.53333	115.40000	geonames	1639850			ID	223720	PPL	Bali	Asia/Makassar	Klungkung
 ковалам	0	8.36667	76.99667	geonames	1265896			IN	6000	PPL	Kerala	Asia/Kolkata	Kovalam
 когалла	0	5.99028	80.32250	web			https://en.wikipedia.org/wiki/Koggala						
@@ -93,7 +88,6 @@ name	country_id	lat	lon	source	geonameid	wikidata	url	iso	population	feature	adm
 монтего-бей	0	18.47116	-77.91883	geonames	3489460	Q637555		JM	82867	PPLA	Saint James Parish	America/Jamaica	Montego Bay
 монтору	0	43.61823	6.76528	geonames	2992978			FR	4641	PPL	Provence-Alpes-Côte d'Azur	Europe/Paris	Montauroux
 морфу	0	35.19869	32.99338	wikidata	146286	Q830638		CY	24070	PPL	Nicosia	Asia/Nicosia	Morfou
-мусандам	0	25.91700	56.28300	web			https://en.wikipedia.org/wiki/Musandam_Governorate						
 нанджанагоди	0	12.12000	76.68000	web			https://en.wikipedia.org/wiki/Nanjangud						
 наукалпан	0	19.47851	-99.23963	geonames	3522790	Q2110515		MX	834434	PPLA2	México	America/Mexico_City	Naucalpan
 ндалатандо	0	-9.29782	14.91162	geonames	2239076	Q985803		AO	161584	PPLA	Cuanza Norte	Africa/Luanda	N'dalatando
@@ -107,7 +101,6 @@ name	country_id	lat	lon	source	geonameid	wikidata	url	iso	population	feature	adm
 пангкор лаут	0	4.19513	100.54568	web			https://nominatim.openstreetmap.org/lookup?osm_ids=R17191371&format=json						
 паттайя	0	12.93333	100.88333	geonames	1614295			TH	116417	PPL	Chon Buri	Asia/Bangkok	Pattaya
 пеженг	0	-8.51376	115.29347	web			https://en.wikipedia.org/wiki/Pejeng						
-петра	0	30.32096	35.47895	geonames	246008			JO	14000	PPLA2	Ma’an	Asia/Amman	Petra
 пипирая	0	22.75000	78.34000	web			https://en.wikipedia.org/wiki/Pipariya,_Hoshangabad						
 питсбург	0	40.44062	-79.99589	geonames	5206379			US	304391	PPLA2	Pennsylvania	America/New_York	Pittsburgh
 помециа	0	41.68300	12.50000	web			https://en.wikipedia.org/wiki/Pomezia						
@@ -124,21 +117,18 @@ name	country_id	lat	lon	source	geonameid	wikidata	url	iso	population	feature	adm
 садбери	0	42.38343	-71.41617	geonames	4952320	Q591591		US	17343	PPL	Massachusetts	America/New_York	Sudbury
 сан-мигэль	0	13.48139	-88.17750	web			https://en.wikipedia.org/wiki/San_Miguel,_El_Salvador						
 санднессйоэн	0	66.01810	12.61590	web			https://en.wikipedia.org/wiki/Sandnessjøen						
-сариска	0	27.31750	76.43694	web			https://en.wikipedia.org/wiki/Sariska						
 село	0	45.89000	13.78833	geonames	3191088	Q2324687		SI	441	PPL	Municipality of Ajdovščina	Europe/Ljubljana	Selo
 сен-лоран-дю-марони	0	5.50153	-54.02916	geonames	3380387			GF	24287	PPLA2	Guyane	America/Cayenne	Saint-Laurent-du-Maroni
 сен-мартен-дэр	0	45.16720	5.76530	web			https://en.wikipedia.org/wiki/Saint-Martin-d'Hères						
 сент-анс-бей	0	18.43600	-77.20200	web			https://en.wikipedia.org/wiki/Saint_Ann's_Bay						
 сент-уан-ломон	0	49.04470	2.11110	web			https://en.wikipedia.org/wiki/Saint-Ouen-l'Aumône						
 серги	0	54.99630	27.28790	geonames	622237			BY		PPL	Vitebsk	Europe/Minsk	Sergi
-сесто	0	46.70216	12.34962	geonames	3166606			IT	902	PPLA3	Trentino-Alto Adige	Europe/Rome	Sexten
 си сатчаналай	0	17.51722	99.76028	web			https://en.wikipedia.org/wiki/Si_Satchanalai_District						
 синдхаги	0	16.91883	76.23368	wikidata	1256214	Q46566		IN	37226	PPL	Karnataka	Asia/Kolkata	Sindgi
 синфра	0	6.62103	-5.91144	geonames	2281606			CI	245226	PPL	Zanzan District	Africa/Abidjan	Sinfra
 скаммон-бей	0	61.84278	-165.58167	geonames	5873474	Q80094		US	515	PPL	Alaska	America/Nome	Scammon Bay
 сортланд	0	68.69569	15.40498	geonames	3137405	Q1821203		NO	10468	PPLA2	Nordland	Europe/Oslo	Sortland
 спрингс	0	-26.25000	28.40000	geonames	952865			ZA	186394	PPLX	Gauteng	Africa/Johannesburg	Springs
-стабиа	0	40.69472	14.48028	web			https://en.wikipedia.org/wiki/Castellammare_di_Stabia						
 стокмарнес	0	68.56560	14.90440	web			https://en.wikipedia.org/wiki/Stokmarknes						
 страткона	0	48.55386	-96.16891	geonames	5048984	Q1865935		US	45	PPL	Minnesota	America/Chicago	Strathcona
 тарново	0	53.79360	25.14720	geonames	7930700			BY		PPL	Grodnenskaya	Europe/Minsk	Tarnova
@@ -151,7 +141,6 @@ name	country_id	lat	lon	source	geonameid	wikidata	url	iso	population	feature	adm
 харбор	0	42.05317	-124.26759	geonames	5730199			US	2391	PPL	Oregon	America/Los_Angeles	Harbor
 ча-ам	0	12.80000	99.96667	geonames	1153807			TH	49375	PPLA2	Phetchaburi	Asia/Bangkok	Cha-am
 чангу нараян	0	27.71628	85.42789	web			https://en.wikipedia.org/wiki/Changu_Narayan						
-червен	0	43.61322	26.02652	geonames	732500			BG		PPL	Ruse	Europe/Sofia	Cherven
 чернобыль	0	51.27013	30.21968	geonames	710403	Q129677		UA	1575	PPLQ	Kyiv Oblast	Europe/Kyiv	Chornobyl'
 чженчжоу	0	34.75778	113.64861	geonames	1784658	Q30340		CN	6650532	PPLA	Henan	Asia/Shanghai	Zhengzhou
 чжоучжуан	0	31.11788	120.84427	geonames	1784074			CN	22000	PPLA4	Jiangsu	Asia/Shanghai	Zhouzhuang
@@ -10493,6 +10482,8 @@ name	country_id	lat	lon	source	geonameid	wikidata	url	iso	population	feature	adm
 санлури	76	39.56176	8.89969	geonames	2523434			IT	7745	PPLA3	Sardinia	Europe/Rome	Sanluri
 сассари	76	40.72586	8.55552	geonames	3167096			IT	91895	PPLA2	Sardinia	Europe/Rome	Sassari
 сассуоло	76	44.54320	10.78480	geonames	3167053			IT	36926	PPLA3	Emilia-Romagna	Europe/Rome	Sassuolo
+сесто	76	46.70216	12.34962	geonames	3166606			IT	902	PPLA3	Trentino-Alto Adige	Europe/Rome	Sexten
+сесто-сан-джованни	76	45.53330	9.23330	web			https://ru.wikipedia.org/wiki/Сесто-Сан-Джованни						
 сиена	76	43.31822	11.33064	geonames	3166548			IT	53901	PPLA2	Tuscany	Europe/Rome	Siena
 сиракуза	76	37.07542	15.28664	geonames	2523083			IT	121605	PPLA2	Sicily	Europe/Rome	Syracuse
 скандиччи	76	43.75423	11.18794	geonames	3166988			IT	44951	PPLA3	Tuscany	Europe/Rome	Scandicci
@@ -13342,6 +13333,7 @@ name	country_id	lat	lon	source	geonameid	wikidata	url	iso	population	feature	adm
 эстехбанат	111	29.12660	54.04210	wikidata	135094	Q888711		IR	36410	PPLA2	Fars	Asia/Tehran	Estahban
 ясудж	111	30.66667	51.58333	web			https://ru.wikipedia.org/wiki/Ясудж						
 авали	112	26.08444	50.55056	wikidata	290299	Q4115261		BH		PPL	Southern Governorate	Asia/Bahrain	Awali
+аз-залак	112	26.05000	50.48300	web			https://en.wikipedia.org/wiki/Zallaq						
 аскар	112	26.05694	50.61633	wikidata		Q4807125							
 барбар	112	26.22944	50.48083	wikidata	290286	Q4120084		BH		PPL	Northern	Asia/Bahrain	Barbar
 дар-кулайб	112	26.06861	50.50389	geonames	290269			BH	65466	PPL	Southern Governorate	Asia/Bahrain	Dar Kulayb
@@ -20173,6 +20165,7 @@ name	country_id	lat	lon	source	geonameid	wikidata	url	iso	population	feature	adm
 фарана	185	10.04036	-10.74343	wikidata	2421273	Q597843		GN	70181	PPLA	Faranah	Africa/Conakry	Faranah
 форекария	185	9.43056	-13.08806	geonames	2420985			GN	23350	PPLA2	Kindia	Africa/Conakry	Forécariah
 фриа	185	10.36676	-13.58253	geonames	2420884			GN	64169	PPLA2	Boké Region	Africa/Conakry	Fria
+аннотто-бей	186	18.27028	-76.77056	web			https://en.wikipedia.org/wiki/Annotto_Bay						
 блэк-ривер	186	18.02636	-77.84873	wikidata	3491355	Q880512		JM	4229	PPLA	St. Elizabeth	America/Jamaica	Black River
 бог-волк	186	18.10205	-77.00541	geonames	3491293			JM	12873	PPL	Saint Catherine Parish	America/Jamaica	Bog Walk
 браунс-таун	186	18.38920	-77.37250	web			https://en.wikipedia.org/wiki/Browns_Town						
