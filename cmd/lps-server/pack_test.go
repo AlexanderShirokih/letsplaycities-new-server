@@ -20,13 +20,13 @@ import (
 	"lps/internal/pack"
 )
 
-// writeRealPack builds the v82 pack from the repository sources into dir.
+// writeRealPack builds the v83 pack from the repository sources into dir.
 func writeRealPack(t *testing.T, dir string) []byte {
 	t.Helper()
 
 	root := filepath.Join("..", "..")
 
-	raw, err := os.ReadFile(filepath.Join(root, "testdata", "dict", "data-82.db2"))
+	raw, err := os.ReadFile(filepath.Join(root, "testdata", "dict", "data-83.db2"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -41,17 +41,14 @@ func writeRealPack(t *testing.T, dir string) []byte {
 		t.Fatal(err)
 	}
 
-	allow := pack.Allow{
-		Renamed: []string{"нур-султан"},
-		Listed:  strings.Split("аризона,делавэр,калифорния,монтана,пенсильвания,флорида,белиз", ","),
-	}
+	allow := pack.Allow{Renamed: []string{"нур-султан"}}
 
 	var buf bytes.Buffer
 	if err := pack.Build(&buf, raw, table, data, allow); err != nil {
 		t.Fatal(err)
 	}
 
-	if err := os.WriteFile(filepath.Join(dir, "data-82.lpspack"), buf.Bytes(), 0o600); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, "data-83.lpspack"), buf.Bytes(), 0o600); err != nil {
 		t.Fatal(err)
 	}
 
@@ -81,11 +78,11 @@ func TestServesPackFromDataDir(t *testing.T) {
 	base := "http://" + startServer(t, cfg)
 
 	code, body := get(t, base+"/v1/pack")
-	if code != 200 || !strings.Contains(string(body), `"version":82`) || !strings.Contains(string(body), `"format":1`) {
+	if code != 200 || !strings.Contains(string(body), `"version":83`) || !strings.Contains(string(body), `"format":1`) {
 		t.Fatalf("/v1/pack: %d %s", code, body)
 	}
 
-	code, body = get(t, base+"/v1/pack/82.lpspack")
+	code, body = get(t, base+"/v1/pack/83.lpspack")
 	if code != 200 {
 		t.Fatalf("pack file: %d", code)
 	}
@@ -94,7 +91,7 @@ func TestServesPackFromDataDir(t *testing.T) {
 		t.Fatalf("served pack does not parse: %v", err)
 	}
 
-	code, body = get(t, base+"/v1/dictionary/82.db2")
+	code, body = get(t, base+"/v1/dictionary/83.db2")
 	if code != 200 || !bytes.Equal(body, db2) {
 		t.Fatalf("legacy dictionary: %d, %d bytes", code, len(body))
 	}
@@ -134,7 +131,7 @@ func TestCorruptPackStopsStartup(t *testing.T) {
 func TestBrokenGeoStartsClassicOnly(t *testing.T) {
 	cfg := testConfig(t, false)
 	db2 := writeRealPack(t, cfg.DataDir)
-	path := filepath.Join(cfg.DataDir, "data-82.lpspack")
+	path := filepath.Join(cfg.DataDir, "data-83.lpspack")
 
 	raw, err := os.ReadFile(path)
 	if err != nil {
@@ -158,12 +155,12 @@ func TestBrokenGeoStartsClassicOnly(t *testing.T) {
 		t.Fatalf("a broken pack must not be served: %d", code)
 	}
 
-	code, body := get(t, "http://"+base+"/v1/dictionary/82.db2")
+	code, body := get(t, "http://"+base+"/v1/dictionary/83.db2")
 	if code != 200 || !bytes.Equal(body, db2) {
 		t.Fatalf("dictionary: %d, %d bytes", code, len(body))
 	}
 
-	if code, body := get(t, "http://"+base+"/v1/dictionary"); code != 200 || !strings.Contains(string(body), `"version":82`) {
+	if code, body := get(t, "http://"+base+"/v1/dictionary"); code != 200 || !strings.Contains(string(body), `"version":83`) {
 		t.Fatalf("dictionary meta: %d %s", code, body)
 	}
 

@@ -1,7 +1,6 @@
 name	country_id	lat	lon	source	geonameid	wikidata	url	iso	population	feature	admin1	timezone	name_en
 аз-залак	0	26.05000	50.48300	web			https://en.wikipedia.org/wiki/Zallaq						
 албан	0	45.78786	5.94528	geonames	3038276			FR	2854	PPL	Auvergne-Rhône-Alpes	Europe/Paris	Albens
-аль аин	0	24.20750	55.74472	web			https://en.wikipedia.org/wiki/Al_Ain						
 аль кхобар	0	26.30000	50.21667	web			https://ru.wikipedia.org/wiki/Эль-Хубар						
 аль-джасра	0	26.16700	50.45000	web			https://en.wikipedia.org/wiki/Jasra						
 аннотто-бей	0	18.27028	-76.77056	web			https://en.wikipedia.org/wiki/Annotto_Bay						
@@ -16,13 +15,11 @@ name	country_id	lat	lon	source	geonameid	wikidata	url	iso	population	feature	adm
 берувела	0	6.46700	79.98300	web			https://en.wikipedia.org/wiki/Beruwala						
 библос	0	34.12111	35.64806	geonames	273203	Q173532		LB	20784	PPLA2	Mount Lebanon	Asia/Beirut	Byblos
 биджов	0	40.50820	48.55826	geonames	586976			AZ		PPL	Agsu District	Asia/Baku	Bico
-бисоно	0	19.56000	-70.87000	web			https://en.wikipedia.org/wiki/Villa_Bison%C3%B3						
 бохол	0	9.90000	124.20000	web			https://en.wikipedia.org/wiki/Bohol						
 брза	0	42.85808	21.88724	geonames	792221	Q2927239		RS		PPL	Central Serbia	Europe/Belgrade	Brza
 брив	0	45.15830	1.53210	web			https://en.wikipedia.org/wiki/Brive-la-Gaillarde						
 бриджвотер	0	46.42782	-67.84336	geonames	4959274	Q913937		US	636	PPL	Maine	America/New_York	Bridgewater
 брюс	0	44.43802	-96.89006	geonames	5226557	Q3116822		US	208	PPL	South Dakota	America/Chicago	Bruce
-бряг	0	43.28333	26.63333	geonames	732851			BG		PPLX	Targovishte	Europe/Sofia	Bryag
 виллануэва	0	15.31700	-88.01700	web			https://en.wikipedia.org/wiki/Villanueva,_Cortés						
 влахи	0	41.73333	23.23333	geonames	725821	Q2458335		BG		PPL	Blagoevgrad	Europe/Sofia	Vlahi
 вуд-баффало	0	56.72639	-111.38028	web			https://en.wikipedia.org/wiki/Fort_McMurray						
@@ -47,7 +44,6 @@ name	country_id	lat	lon	source	geonameid	wikidata	url	iso	population	feature	adm
 инчон	0	37.45646	126.70515	geonames	1843564	Q20934		KR	3015482	PPLA	Incheon	Asia/Seoul	Incheon
 кампонгсаом	0	10.62500	103.51861	web			https://en.wikipedia.org/wiki/Sihanoukville_(city)						
 кансаулим	0	15.34490	73.89750	web			https://en.wikipedia.org/wiki/Cansaulim_railway_station						
-кастелламмаре	0	40.69472	14.48028	web			https://en.wikipedia.org/wiki/Castellammare_di_Stabia						
 каттакурган	0	39.90546	66.26556	geonames	1216982			UZ	90600	PPLA2	Samarqand Region	Asia/Samarkand	Kattaqo'rg'on Shahri
 кенду-бей	0	-0.36180	34.65272	geonames	192967	Q616198		KE	6064	PPL	Homa Bay County	Africa/Nairobi	Kendu Bay
 кер-дален	0	47.69278	-116.78000	web			https://en.wikipedia.org/wiki/Coeur_d'Alene,_Idaho						
@@ -92,7 +88,6 @@ name	country_id	lat	lon	source	geonameid	wikidata	url	iso	population	feature	adm
 медер	0	47.35000	9.61667	wikidata	2772154	Q698558		AT	4031	PPLA3	Vorarlberg	Europe/Vienna	Maeder
 медунью	0	46.21700	12.80000	web			https://en.wikipedia.org/wiki/Meduno						
 месквайт	0	32.75833	-96.58667	web			https://en.wikipedia.org/wiki/Mesquite,_Texas						
-модиин	0	31.90765	35.00761	web			https://en.wikipedia.org/wiki/Modi'in-Maccabim-Re'ut						
 мон-дор	0	45.57641	2.80889	geonames	3003253	Q35732383		FR	1787	PPL	Auvergne-Rhône-Alpes	Europe/Paris	Le Mont-Dore
 мон-органис	0	19.40000	-71.78333	web			https://en.wikipedia.org/wiki/Mont-Organisé						
 монтего-бей	0	18.47116	-77.91883	geonames	3489460	Q637555		JM	82867	PPLA	Saint James Parish	America/Jamaica	Montego Bay
@@ -103,7 +98,6 @@ name	country_id	lat	lon	source	geonameid	wikidata	url	iso	population	feature	adm
 наукалпан	0	19.47851	-99.23963	geonames	3522790	Q2110515		MX	834434	PPLA2	México	America/Mexico_City	Naucalpan
 ндалатандо	0	-9.29782	14.91162	geonames	2239076	Q985803		AO	161584	PPLA	Cuanza Norte	Africa/Luanda	N'dalatando
 ниамтогу	0	9.76700	1.10000	web			https://en.wikipedia.org/wiki/Niamtougou						
-нобле	0	35.13806	-97.36944	web			https://en.wikipedia.org/wiki/Noble,_Oklahoma						
 ньячанг	0	12.24111	109.19111	web			https://en.wikipedia.org/wiki/Nha_Trang						
 оион	0	42.50583	-2.43639	web			https://en.wikipedia.org/wiki/Oion						
 остров ланта	0	7.58333	99.05000	web			https://en.wikipedia.org/wiki/Ko_Lanta_Yai						
@@ -4451,6 +4445,7 @@ name	country_id	lat	lon	source	geonameid	wikidata	url	iso	population	feature	adm
 коупавогюр	29	64.11234	-21.91298	geonames	3415212			IS	40040	PPL	Capital Region	Atlantic/Reykjavik	Kopavogur
 мосфедльсбайр	29	64.16667	-21.70000	geonames	3415021			IS	13715	PPL	Capital Region	Atlantic/Reykjavik	Mosfellsbaer
 оулафсвик	29	64.89429	-23.70918	geonames	3414079	Q292970		IS	1010	PPL	West	Atlantic/Reykjavik	Olafsvik
+рейдарфьордюр	29	65.03263	-14.22013	web			https://ru.wikipedia.org/wiki/Рейдарфьордюр						
 рейкьявик	29	64.13548	-21.89541	geonames	3413829			IS	118918	PPLC	Capital Region	Atlantic/Reykjavik	Reykjavik
 сейдауркроукюр	29	65.74611	-19.63944	geonames	2627309	Q831718		IS	2614	PPLA	Northwest	Atlantic/Reykjavik	Sauðarkrokur
 селтьярнарнес	29	64.15309	-21.99499	wikidata	3414979	Q214057		IS	4726	PPL	Capital Region	Atlantic/Reykjavik	Seltjarnarnes
@@ -4659,6 +4654,7 @@ name	country_id	lat	lon	source	geonameid	wikidata	url	iso	population	feature	adm
 кокопо	34	-4.34320	152.26867	geonames	2093685	Q1017369		PG	26273	PPLA	East New Britain Province	Pacific/Port_Moresby	Kokopo
 кундиава	34	-6.01972	144.96917	geonames	2093059			PG	9383	PPLA	Chimbu Province	Pacific/Port_Moresby	Kundiawa
 лаиагам	34	-5.33105	143.79052	wikidata	2092705	Q4351903		PG	921	PPL	Enga Province	Pacific/Port_Moresby	Laiagam
+лаэ	34	-6.73333	146.98333	web			https://ru.wikipedia.org/wiki/Лаэ_(город)						
 лоренгау	34	-2.03410	147.27173	geonames	2092164			PG	5806	PPLA	Manus Province	Pacific/Port_Moresby	Lorengau
 маданг	34	-5.22152	145.78695	geonames	2091996			PG	27419	PPLA	Madang Province	Pacific/Port_Moresby	Madang
 маунт-хаген	34	-5.85746	144.23058	geonames	2090409			PG	33623	PPLA	Western Highlands Province	Pacific/Port_Moresby	Mount Hagen
@@ -5835,6 +5831,7 @@ name	country_id	lat	lon	source	geonameid	wikidata	url	iso	population	feature	adm
 николасвилл	44	37.88063	-84.57300	geonames	4302561	Q988752		US	29754	PPLA2	Kentucky	America/New_York	Nicholasville
 никса	44	37.04339	-93.29435	geonames	4400648	Q924239		US	20984	PPL	Missouri	America/Chicago	Nixa
 нитро	44	38.41481	-81.84402	geonames	4816665			US	6763	PPL	West Virginia	America/New_York	Nitro
+нобл	44	35.13806	-97.36944	web			https://en.wikipedia.org/wiki/Noble,_Oklahoma						
 ноблсвилл	44	40.04559	-86.00860	wikidata	4924198	Q1645069		US	59093	PPLA2	Indiana	America/Indiana/Indianapolis	Noblesville
 новато	44	38.10742	-122.56970	geonames	5378044	Q851004		US	55530	PPL	California	America/Los_Angeles	Novato
 новый орлеан	44	29.95465	-90.07507	geonames	4335045			US	362701	PPLA2	Louisiana	America/Chicago	New Orleans
@@ -5939,7 +5936,7 @@ name	country_id	lat	lon	source	geonameid	wikidata	url	iso	population	feature	adm
 пайлот-стейшен	44	61.93889	-162.87500	geonames	5871601	Q79921		US	617	PPL	Alaska	America/Nome	Pilot Station
 пайн-блафф	44	34.22843	-92.00320	geonames	4126226			US	44772	PPLA2	Arkansas	America/Chicago	Pine Bluff
 палатин	44	42.11030	-88.03424	geonames	4905211			US	69308	PPL	Illinois	America/Chicago	Palatine
-палм-бэй	44	28.03446	-80.58866	geonames	4167499			US	119760	PPL	Florida	America/New_York	Palm Bay
+палм-бей	44	28.03446	-80.58866	geonames	4167499			US	119760	PPL	Florida	America/New_York	Palm Bay
 палм-дезерт	44	33.72255	-116.37697	geonames	5380626	Q399976		US	51869	PPL	California	America/Los_Angeles	Palm Desert
 палм-дейл	44	34.57943	-118.11646	geonames	5380698			US	158351	PPL	California	America/Los_Angeles	Palmdale
 палм-спрингс	44	33.83030	-116.54529	geonames	5380668			US	47371	PPL	California	America/Los_Angeles	Palm Springs
@@ -7838,6 +7835,7 @@ name	country_id	lat	lon	source	geonameid	wikidata	url	iso	population	feature	adm
 сан-хосе-дель-монте	53	14.81389	121.04528	geonames	1689395	Q2193		PH	357828	PPLA3	Central Luzon	Asia/Manila	San Jose del Monte
 себу	53	10.31672	123.89071	geonames	1717512			PH	965332	PPLA	Central Visayas	Asia/Manila	Cebu City
 тагиг	53	14.52430	121.07920	geonames	1684308			PH	1308085	PPLA3	National Capital Region	Asia/Manila	City of Taguig
+таклобан	53	11.24444	125.00389	web			https://ru.wikipedia.org/wiki/Таклобан						
 а-гуарда	54	41.90131	-8.87423	geonames	3119646			ES		PPLA3	Galicia	Europe/Madrid	A Guarda
 абадес	54	40.91646	-4.26937	geonames	3131141			ES	907	PPLA3	Castille and León	Europe/Madrid	Abades
 абадиано	54	43.15110	-2.60942	geonames	3131137			ES		PPLA3	Basque Country	Europe/Madrid	Abadino
@@ -9104,6 +9102,7 @@ name	country_id	lat	lon	source	geonameid	wikidata	url	iso	population	feature	adm
 хуахин	59	12.57065	99.95876	geonames	1153269	Q667576		TH	126355	PPL	Prachuap Khiri Khan	Asia/Bangkok	Hua Hin
 чиангмай	59	18.79038	98.98468	wikidata	1153671	Q52028		TH	127240	PPLA	Chiang Mai	Asia/Bangkok	Chiang Mai
 чианграй	59	19.90858	99.83250	geonames	1153669			TH	78756	PPLA	Chiang Rai	Asia/Bangkok	Chiang Rai
+чонбури	59	13.36111	100.98500	web			https://ru.wikipedia.org/wiki/Чонбури						
 айгуа	60	-34.20498	-54.75665	wikidata	3443909	Q404803		UY	2465	PPL	Maldonado	America/Montevideo	Aigua
 артигас	60	-30.40431	-56.46926	geonames	3443758			UY	43897	PPLA	Artigas	America/Montevideo	Artigas
 баррос-бланкос	60	-34.75253	-55.99341	wikidata		Q808981							
@@ -9999,6 +9998,7 @@ name	country_id	lat	lon	source	geonameid	wikidata	url	iso	population	feature	adm
 маалот-таршиха	73	33.01667	35.26667	geonames	293420	Q152385		IL	23042	PPL	Northern District	Asia/Jerusalem	Ma'alot-Tarshiha
 мигдаль-ха-эмек	73	32.67788	35.24158	geonames	294210	Q168337		IL	28430	PPL	Northern District	Asia/Jerusalem	Migdal HaEmeq
 модиин-илит	73	31.93221	35.04416	wikidata	8199378	Q168140		IL	89627	PPL	Jerusalem	Asia/Jerusalem	Modiin Ilit
+модиин-маккабим-реут	73	31.90765	35.00761	web			https://ru.wikipedia.org/wiki/Модиин-Маккабим-Реут						
 нагария	73	33.00892	35.09814	geonames	294117	Q167749		IL	67877	PPL	Northern District	Asia/Jerusalem	Nahariya
 назарет	73	32.70087	35.29719	geonames	294098	Q430776		IL	77445	PPLA	Northern District	Asia/Jerusalem	Nazareth
 нацерет-иллит	73	32.70816	35.32469	geonames	294097			IL	45805	PPL	Northern District	Asia/Jerusalem	Nazerat 'Illit
@@ -10388,6 +10388,7 @@ name	country_id	lat	lon	source	geonameid	wikidata	url	iso	population	feature	adm
 виареджо	76	43.86724	10.25061	web			https://it.wikipedia.org/wiki/Viareggio						
 виджевано	76	45.31407	8.85437	geonames	3164376			IT	57970	PPLA3	Lombardy	Europe/Rome	Vigevano
 вилла-сан-джованни	76	38.21991	15.63689	geonames	2522730			IT	13747	PPLA3	Calabria	Europe/Rome	Villa San Giovanni
+винчи	76	43.78200	10.92400	web			https://ru.wikipedia.org/wiki/Винчи_(город)						
 витербо	76	42.41937	12.10560	geonames	3164039			IT	47134	PPLA2	Lazio	Europe/Rome	Viterbo
 виттория	76	36.95151	14.52788	geonames	2522713			IT	50852	PPLA3	Sicily	Europe/Rome	Vittoria
 виченца	76	45.54672	11.54750	geonames	3164419			IT	111980	PPLA2	Veneto	Europe/Rome	Vicenza
@@ -10417,6 +10418,7 @@ name	country_id	lat	lon	source	geonameid	wikidata	url	iso	population	feature	adm
 капри	76	40.55073	14.24263	geonames	3180630			IT	6770	PPLA3	Campania	Europe/Rome	Capri city
 карбония	76	39.16465	8.52130	geonames	2525362			IT	21664	PPLA2	Sardinia	Europe/Rome	Carbonia
 каррара	76	44.07926	10.09789	geonames	3180423			IT	58666	PPLA3	Tuscany	Europe/Rome	Carrara
+кастелламмаре-ди-стабия	76	40.69472	14.48028	web			https://ru.wikipedia.org/wiki/Кастелламмаре-ди-Стабия						
 катандзаро	76	38.88247	16.60086	geonames	2525059			IT	78970	PPLA	Calabria	Europe/Rome	Catanzaro
 катания	76	37.49223	15.07041	geonames	2525068			IT	311584	PPLA2	Sicily	Europe/Rome	Catania
 козенца	76	39.29890	16.25307	geonames	2524907			IT	63852	PPLA2	Calabria	Europe/Rome	Cosenza
@@ -10739,6 +10741,7 @@ name	country_id	lat	lon	source	geonameid	wikidata	url	iso	population	feature	adm
 фуджейра	79	25.11641	56.34141	geonames	292878	Q4045		AE	118933	PPLA	Fujairah	Asia/Dubai	Fujairah
 хор-факкан	79	25.33132	56.34199	geonames	291696	Q764279		AE	40677	PPL	Sharjah	Asia/Dubai	Khor'fakkan
 шарджа	79	25.33420	55.41221	geonames	292672	Q289693		AE	1800000	PPLA	Sharjah	Asia/Dubai	Sharjah city
+эль-айн	79	24.20750	55.74472	web			https://ru.wikipedia.org/wiki/Эль-Айн						
 айзенштадт	80	47.84565	16.52327	geonames	2780190	Q126321		AT	9217	PPLA	Burgenland	Europe/Vienna	Eisenstadt
 амштеттен	80	48.12290	14.87206	geonames	2782555			AT	15559	PPLA3	Lower Austria	Europe/Vienna	Amstetten
 ансфельден	80	48.20969	14.29004	geonames	2782480			AT	18251	PPL	Upper Austria	Europe/Vienna	Ansfelden
@@ -11448,7 +11451,6 @@ name	country_id	lat	lon	source	geonameid	wikidata	url	iso	population	feature	adm
 эль-кеф	87	36.17424	8.70486	geonames	2473634			TN	53596	PPLA	Kef Governorate	Africa/Tunis	El Kef
 эль-муруж	87	36.71364	10.20960	geonames	11204413			TN	120732	PPL	Ben Arous Governorate	Africa/Tunis	El Mourouj
 эт-тадамун	87	36.83246	10.10995	geonames	13132712			TN	84312	PPL	Ariana Governorate	Africa/Tunis	Ettadhamen
-аризона	88	15.63333	-87.31667	geonames	3615069			HN	25320	PPL	Atlántida Department	America/Tegucigalpa	Arizona
 вильянуэва	88	15.31476	-87.99383	geonames	3600327			HN	31571	PPL	Cortés Department	America/Tegucigalpa	Villanueva
 данли	88	14.03333	-86.58333	geonames	3612907			HN	233789	PPL	El Paraíso Department	America/Tegucigalpa	Danli
 интибука	88	14.31226	-88.17608	geonames	3608834			HN	13741	PPL	Intibucá Department	America/Tegucigalpa	Intibuca
@@ -13306,6 +13308,7 @@ name	country_id	lat	lon	source	geonameid	wikidata	url	iso	population	feature	adm
 дизфуль	111	32.38114	48.40581	geonames	136256	Q605142		IR	264709	PPLA2	Khuzestan	Asia/Tehran	Dezful
 захедан	111	29.49630	60.86290	geonames	1159301			IR	551980	PPLA	Sistan and Baluchestan	Asia/Tehran	Zahedan
 зенджан	111	36.67642	48.49628	geonames	111453	Q146699		IR	357471	PPLA	Zanjan	Asia/Tehran	Zanjan
+изе	111	31.83139	49.86944	web			https://ru.wikipedia.org/wiki/Изе_(Хузестан)						
 илам	111	33.63740	46.42270	geonames	130802			IR	140940	PPLA	Ilam Province	Asia/Tehran	Ilam
 исламшехр	111	35.55222	51.23504	geonames	449504	Q862519		IR	450000	PPLA2	Tehran	Asia/Tehran	Eslamshahr
 исфахан	111	32.65246	51.67462	geonames	418863	Q42053		IR	1547164	PPLA	Isfahan	Asia/Tehran	Isfahan
@@ -13337,6 +13340,7 @@ name	country_id	lat	lon	source	geonameid	wikidata	url	iso	population	feature	adm
 эрак	111	34.09493	49.69809	geonames	143127	Q212628		IR	503647	PPLA	Markazi	Asia/Tehran	Arak
 эрдестан	111	33.37939	52.36981	wikidata	143052	Q639119		IR	16058	PPLA2	Isfahan	Asia/Tehran	Ardestan
 эстехбанат	111	29.12660	54.04210	wikidata	135094	Q888711		IR	36410	PPLA2	Fars	Asia/Tehran	Estahban
+ясудж	111	30.66667	51.58333	web			https://ru.wikipedia.org/wiki/Ясудж						
 авали	112	26.08444	50.55056	wikidata	290299	Q4115261		BH		PPL	Southern Governorate	Asia/Bahrain	Awali
 аскар	112	26.05694	50.61633	wikidata		Q4807125							
 барбар	112	26.22944	50.48083	wikidata	290286	Q4120084		BH		PPL	Northern	Asia/Bahrain	Barbar
@@ -17193,6 +17197,7 @@ name	country_id	lat	lon	source	geonameid	wikidata	url	iso	population	feature	adm
 цар-калоян	137	43.61667	26.25000	geonames	730415			BG	3994	PPL	Razgrad	Europe/Sofia	Tsar Kaloyan
 царево	137	42.16955	27.84541	geonames	729125	Q147938		BG	6085	PPL	Burgas	Europe/Sofia	Tsarevo
 чепеларе	137	41.73333	24.68333	geonames	732627			BG	5478	PPL	Smolyan	Europe/Sofia	Chepelare
+червен-бряг	137	43.26667	24.10000	web			https://ru.wikipedia.org/wiki/Червен-Бряг						
 черноморец	137	42.44408	27.63902	geonames	732519	Q1022281		BG	2194	PPL	Burgas	Europe/Sofia	Chernomorets
 чипровци	137	43.38417	22.88083	geonames	732456			BG	1941	PPL	Montana	Europe/Sofia	Chiprovtsi
 шабла	137	43.53983	28.53429	geonames	727329	Q406639		BG	3901	PPLA2	Dobrich	Europe/Sofia	Shabla
@@ -19357,7 +19362,8 @@ name	country_id	lat	lon	source	geonameid	wikidata	url	iso	population	feature	adm
 баягуана	166	18.75031	-69.63525	geonames	3511626		https://en.wikipedia.org/wiki/Bayaguana	DO	21055	PPL	Monte Plata Province	America/Santo_Domingo	Bayaguana
 бока-чика	166	18.45000	-69.60000	geonames	3511336			DO	46300	PPLA3	Santo Domingo Province	America/Santo_Domingo	Boca Chica
 бонао	166	18.94154	-70.41111	geonames	3511233			DO	73269	PPLA	Monseñor Nouel	America/Santo_Domingo	Bonao
-вилья-альтаграсиа	166	18.67297	-70.17095	geonames	3491952	Q23756781		DO	40027	PPL	San Cristóbal	America/Santo_Domingo	Villa Altagracia
+вилья-альтаграсия	166	18.67297	-70.17095	geonames	3491952	Q23756781		DO	40027	PPL	San Cristóbal	America/Santo_Domingo	Villa Altagracia
+вилья-бисоно	166	19.56000	-70.87000	web			https://en.wikipedia.org/wiki/Villa_Bison%C3%B3						
 вилья-васкес	166	19.74110	-71.44640	geonames	3491905	Q7930533		DO	11642	PPL	Monte Cristi Province	America/Santo_Domingo	Villa Vasquez
 вилья-эрмоса	166	18.58000	-68.98000	web			https://en.wikipedia.org/wiki/Villa_Hermosa,_La_Romana						
 дахабон	166	19.54811	-71.70821	geonames	3508952			DO	16398	PPLA	Dajabón	America/Santo_Domingo	Dajabon
@@ -19801,6 +19807,7 @@ name	country_id	lat	lon	source	geonameid	wikidata	url	iso	population	feature	adm
 кимберли	173	-28.73226	24.76232	geonames	990930	Q125905		ZA	142089	PPLA	Northern Cape	Africa/Johannesburg	Kimberley
 крюгерсдорп	173	-26.08577	27.77515	geonames	986822			ZA	378821	PPLA3	Gauteng	Africa/Johannesburg	Krugersdorp
 ледисмит	173	-28.55874	29.77896	geonames	984998	Q874262		ZA	143446	PPLA2	KwaZulu-Natal	Africa/Johannesburg	Ladysmith
+мафикенг	173	-25.85000	25.63333	web			https://ru.wikipedia.org/wiki/Мафикенг						
 мкузе	173	-27.61641	32.03861	geonames	975511	Q985791		ZA		PPLA2	KwaZulu-Natal	Africa/Johannesburg	Mkuze
 паарл	173	-33.73378	18.97523	geonames	3363094			ZA	236910	PPLA3	Western Cape	Africa/Johannesburg	Paarl
 питермарицбург	173	-29.61679	30.39278	geonames	965301			ZA	839327	PPLA	KwaZulu-Natal	Africa/Johannesburg	Pietermaritzburg
@@ -20111,6 +20118,7 @@ name	country_id	lat	lon	source	geonameid	wikidata	url	iso	population	feature	adm
 оран	184	35.69906	-0.63588	geonames	2485926			DZ	803329	PPLA	Oran	Africa/Algiers	Oran
 релизан	184	35.73734	0.55599	geonames	2483668			DZ	123255	PPLA	Relizane	Africa/Algiers	Relizane
 саида	184	34.83033	0.15171	geonames	2482572			DZ	142497	PPLA	Saida	Africa/Algiers	Saida
+себду	184	34.63944	-1.32694	web			https://en.wikipedia.org/wiki/Sebdou						
 сетиф	184	36.19112	5.41373	geonames	2481700			DZ	252127	PPLA	Sétif	Africa/Algiers	Sétif
 сиди-бель-аббес	184	35.18994	-0.63085	geonames	2481007			DZ	210146	PPLA	Sidi Bel Abbès	Africa/Algiers	Sidi Bel Abbes
 сиди-шами	184	35.65903	-0.52168	wikidata	2480618	Q2621177		DZ	35512	PPL	Oran	Africa/Algiers	Sidi ech Chahmi

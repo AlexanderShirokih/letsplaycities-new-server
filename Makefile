@@ -9,11 +9,11 @@ lint:
 
 .PHONY: test build-linux lint
 
-# Names that stay in the v82 dictionary on purpose, see pack.Allow. Keep in sync with
+# Names that stay in the v83 dictionary on purpose, see pack.Allow. Keep in sync with
 # cmd/lps-pack/main_test.go (TestMakefileAllowLists).
-ALLOW_82 = -allow-renamed нур-султан -allow-listed аризона,делавэр,калифорния,монтана,пенсильвания,флорида,белиз
+ALLOW_83 = -allow-renamed нур-султан
 
-# Build the pack for a dictionary version: make pack N=82 [ARGS='-allow-renamed a,b']
+# Build the pack for a dictionary version: make pack N=83 [ARGS='-allow-renamed a,b']
 # ARGS flags come after ALLOW_N and replace its lists of the same flag, so repeat those names.
 pack:
 	mkdir -p local

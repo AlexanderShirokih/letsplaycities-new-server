@@ -11,22 +11,19 @@ import (
 )
 
 const (
-	dictPath   = "../../testdata/dict/data-82.db2"
+	dictPath   = "../../testdata/dict/data-83.db2"
 	dataDir    = "../../dictdata"
 	citiesPath = "../../geodata/cities-geo.tsv"
 )
 
-// allowListed are state and country names that still have a city entry in dictionary v82.
-const allowListed = "аризона,делавэр,калифорния,монтана,пенсильвания,флорида,белиз"
-
 func TestBuildRealPack(t *testing.T) {
-	out := filepath.Join(t.TempDir(), "data-82.lpspack")
+	out := filepath.Join(t.TempDir(), "data-83.lpspack")
 
 	var stdout, stderr bytes.Buffer
 
 	code := run([]string{
 		"-dict", dictPath, "-data", dataDir, "-cities", citiesPath, "-out", out,
-		"-allow-renamed", "нур-султан", "-allow-listed", allowListed,
+		"-allow-renamed", "нур-султан",
 	}, &stdout, &stderr)
 	if code != exitOK {
 		t.Fatalf("exit %d: %s", code, stderr.String())
@@ -37,7 +34,7 @@ func TestBuildRealPack(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if p.Manifest.Version != 82 || !p.Dict.Contains("астана") {
+	if p.Manifest.Version != 83 || !p.Dict.Contains("астана") {
 		t.Fatalf("%+v", p.Manifest)
 	}
 }
@@ -56,7 +53,7 @@ func TestRenamedInDictionaryFailsWithoutAllow(t *testing.T) {
 
 func TestFailedBuildKeepsExistingPack(t *testing.T) {
 	dir := t.TempDir()
-	out := filepath.Join(dir, "data-82.lpspack")
+	out := filepath.Join(dir, "data-83.lpspack")
 
 	if err := os.WriteFile(out, []byte("the good pack"), 0o600); err != nil {
 		t.Fatal(err)
@@ -75,14 +72,14 @@ func TestFailedBuildKeepsExistingPack(t *testing.T) {
 	}
 }
 
-// TestMakefileAllowLists keeps the allow lists of `make pack N=82` equal to the ones the tests use.
+// TestMakefileAllowLists keeps the allow lists of `make pack N=83` equal to the ones the tests use.
 func TestMakefileAllowLists(t *testing.T) {
 	mk, err := os.ReadFile("../../Makefile")
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	want := "ALLOW_82 = -allow-renamed нур-султан -allow-listed " + allowListed
+	want := "ALLOW_83 = -allow-renamed нур-султан"
 	if !strings.Contains(string(mk), "\n"+want+"\n") {
 		t.Fatalf("Makefile has no line %q", want)
 	}
