@@ -79,7 +79,8 @@
   },
   {
     "id": 39,
-    "name": "Белиз"
+    "name": "Белиз",
+    "hasSiblingCity": true
   },
   {
     "id": 197,
